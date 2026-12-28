@@ -15,9 +15,10 @@
     BX.App.show('home'); document.body.classList.remove('bare');
     let card = null, raw = null; try { card = await Store.load('card'); raw = await Store.load('bareCard'); } catch (e) { Store.failed = true; }
     P.draft = card && { look: card.look };
+    const del = (slot) => ` <button class="quiet" data-go2="del" data-slot="${slot}" type="button">Delete</button>`;
     $('#home').innerHTML = `<header class="top"><h1>Boxing Career</h1><p>Sixteen years old, a hundred years of history ahead of you in the record book.</p></header>
-      ${card ? `<section class="card resume">${P.face('look')}<div><h2>${esc(card.name)}</h2><p>Boxing. ${card.div}, ${card.record}. ${card.over ? 'Retired' : `Aged ${card.age}`}, ${card.year}.</p><button class="primary" data-go2="load" type="button">${card.over ? 'Look back' : 'Continue'}</button></div></section>` : ''}
-      ${raw ? `<section class="card resume knuckle">${P.face('raw')}<div><h2>${esc(raw.name)}</h2><p>Bare knuckle. ${esc(raw.org)}, ${raw.record}. ${raw.over ? 'Finished' : `Aged ${raw.age}`}, ${raw.year}.</p><button class="primary" data-go2="bareload" type="button">${raw.over ? 'Look back' : 'Continue'}</button></div></section>` : ''}
+      ${card ? `<section class="card resume">${P.face('look')}<div><h2>${esc(card.name)}</h2><p>Boxing. ${card.div}, ${card.record}. ${card.over ? 'Retired' : `Aged ${card.age}`}, ${card.year}.</p><button class="primary" data-go2="load" type="button">${card.over ? 'Look back' : 'Continue'}</button>${del('career')}</div></section>` : ''}
+      ${raw ? `<section class="card resume knuckle">${P.face('raw')}<div><h2>${esc(raw.name)}</h2><p>Bare knuckle. ${esc(raw.org)}, ${raw.record}. ${raw.over ? 'Finished' : `Aged ${raw.age}`}, ${raw.year}.</p><button class="primary" data-go2="bareload" type="button">${raw.over ? 'Look back' : 'Continue'}</button>${del('bare')}</div></section>` : ''}
       <div class="modes"><button class="mode" data-go2="new" type="button"><b>${card ? 'New boxing career' : 'Boxing career'}</b><span>Start at 16 as an amateur. Medals, money, four world belts, and a century of history.</span></button>
         <button class="mode raw" data-go2="bare" type="button"><b>${raw ? 'New bare-knuckle career' : 'Bare-knuckle career'}</b><span>Start at 20 in a barn. Ten organisations up to the BKC, no gloves, and a body that will not last.</span></button></div>
       <div class="go"><button data-go2="lab" type="button">Single fight</button>${U.control()}</div>
@@ -25,6 +26,16 @@
     P.paint($('#home'), null, { raw: raw && { look: raw.look } });
     $('#home').onclick = async (e) => {
       const at = e.target.closest('[data-go2]'), go = at && at.dataset.go2; if (!go) return;
+      if (go === 'del') {                                    // ask first: there is no way back
+        const { slot } = at.dataset, who = slot === 'bare' ? raw : card, box = at.closest('p, div'); box.querySelectorAll('.sure, [data-go2]').forEach((x) => (x.hidden = true));
+        box.insertAdjacentHTML('beforeend', `<div class="sure" role="alert"><p class="warn">Delete the career of ${esc(who.name)}? It cannot be brought back.</p><button class="danger" data-go2="gone" data-slot="${slot}" type="button">Delete for good</button> <button data-go2="keep" type="button">Keep it</button></div>`); return $('[data-go2="keep"]', box).focus();
+      }
+      if (go === 'keep') return home();
+      if (go === 'gone') {
+        const { slot } = at.dataset; at.disabled = true;
+        try { await Store.remove(slot); await Store.remove(slot === 'bare' ? 'bareCard' : 'card'); if (slot === 'bare') BX.BareView.state.c = null; else V.c = null; toast('Career deleted.'); } catch (err) { console.error(err); toast('That career could not be deleted.'); }
+        return home();
+      }
       if (go === 'news') return BX.Version.show();
       if (go === 'bare') return create(!!raw, true); if (go === 'bareload') { at.textContent = 'Loading'; at.disabled = true; return BX.BareView.load().catch((err) => { console.error(err); toast('That save could not be opened.'); home(); }); }
       if (go === 'lab') return BX.App.show('setup'); if (go === 'new') return create(!!card);
@@ -34,6 +45,7 @@
   }
   function enter() { V.rank.d = V.c.rec.div; V.hist.d = V.c.rec.div; BX.App.show('career'); render(); }
 
+  const arms = (n) => (n === 0 ? 'The same as his height' : `${U.sayLength(Math.abs(n))} ${n > 0 ? 'longer' : 'shorter'} than he is tall${n > 10 ? ', very long arms' : n < -3 ? ', short arms' : ''}`);
   function create(replaces, raw) {
     const rng = new BX.RNG(Date.now()), N = BX.NATIONS;
     const d = (V.draft = V.draft || { nat: 'United States', weight: 4, stance: 'Orthodox', style: 'Boxer-puncher', temper: 'Quiet professional', talent: 'good', height: WEIGHTS[4].height, reach: WEIGHTS[4].reach, look: BX.makeLook(rng, 17), name: '', nick: '' });
@@ -50,7 +62,7 @@
         <div class="pair">${[['hair', 'Hair'], ['beard', 'Beard'], ['build', 'Face'], ['nose', 'Nose']].map(([k, l]) => `<label>${l}<select data-lk="${k}">${opt(BX.LOOKS[k], d.look[k])}</select></label>`).join('')}</div><button type="button" data-n="look">Random look</button></div>
       <div class="fields"><div class="pair"><label>Name<input class="name" data-k="name" maxlength="28" value="${esc(d.name)}"></label><label>Nickname (optional)<input class="name" data-k="nick" maxlength="20" value="${esc(d.nick)}"></label>
         <label>Country<select data-k="nat">${opt(Object.keys(N), d.nat)}</select></label><label>Weight class${raw ? ' (you also fight one up and one down)' : ''}<select data-k="weight">${WEIGHTS.map((x, i) => `<option value="${i}"${i === d.weight ? ' selected' : ''}>${x.name}, ${x.open ? `over ${U.wt(200)}` : U.wt(x.lb)}</option>`).join('')}</select></label>
-        <label>Height, ${U.height(d.height)}<input type="range" data-k="height" min="${w.height - 10}" max="${w.height + 12}" value="${d.height}"></label><label>Reach, ${U.reach(d.reach)}<input type="range" data-k="reach" min="${w.reach - 12}" max="${w.reach + 14}" value="${d.reach}"></label>
+        <label>Height, ${U.height(d.height)}<input type="range" data-k="height" min="${w.height - 10}" max="${w.height + 12}" value="${d.height}"></label><label>Reach, ${U.reach(d.reach)}<input type="range" data-k="reach" min="${BX.Fighter.reachRange(d.height)[0]}" max="${BX.Fighter.reachRange(d.height)[1]}" value="${d.reach}"><small>${arms(d.reach - d.height)}</small></label>
         <label>Stance<select data-k="stance">${opt(['Orthodox', 'Southpaw'], d.stance)}</select></label><label>Temperament<select data-k="temper">${opt(Object.keys(BX.TEMPERS), d.temper)}</select></label></div>
         <label>Fighting style<select data-k="style">${fam.map((f) => `<optgroup label="${f}">${opt(Object.keys(BX.STYLES).filter((s) => BX.STYLES[s].family === f), d.style)}</optgroup>`).join('')}</select></label><p class="dim">${esc(BX.STYLES[d.style].desc)}</p>
         <div class="choices" role="group" aria-label="Talent">${TALENT.map(([k, l, t]) => `<button type="button" data-t="${k}" aria-pressed="${d.talent === k}"><b>${l}</b>${t}</button>`).join('')}</div>
@@ -66,8 +78,9 @@
     el().oninput = null;
     el().onchange = (e) => {
       const { k, lk } = e.target.dataset, v = e.target.value; if (lk) d.look[lk] = v;
-      else if (k === 'weight') { const a = WEIGHTS[d.weight], b = WEIGHTS[+v]; d.weight = +v; d.height += b.height - a.height; d.reach += b.reach - a.reach; }
-      else if (k) d[k] = k === 'height' || k === 'reach' ? +v : v.trim();
+      else if (k === 'weight') { const a = WEIGHTS[d.weight], b = WEIGHTS[+v]; d.weight = +v; d.height += b.height - a.height; d.reach = BX.Fighter.fitReach(d.height, d.reach + b.reach - a.reach); }
+      else if (k === 'height') { d.reach = BX.Fighter.fitReach(+v, d.reach + +v - d.height); d.height = +v; }      // his arms grow with him
+      else if (k) d[k] = k === 'reach' ? +v : v.trim();
       draw();
     };
   }
@@ -149,7 +162,7 @@
       const { c } = V, w = c.world, block = c.blocked(); if (c.over) return poster();
       const offer = (o, i) => { const m = w.get(o.o); if (!m) return ''; const s = c.scout(m), clash = o.w < c.banned, cup = c.entered && c.entered.w >= c.w && c.entered.w <= o.w;
         return `<article class="offer ${o.keys.length ? 'title' : ''}">${P.face(m.id)}<div><header><h3>${P.who(m)}</h3><span>${o.keys.length ? esc(c.beltText(o.keys)) : esc(o.kind)}</span></header>${o.keys.length ? `<div>${P.belts(o.keys)}</div>` : ''}
-          <p>${P.rec(m)}, ${Math.floor(w.age(m))}, ${P.nation(m)}. ${c.pro ? w.place(m) ? `Ranked ${w.place(m)}` : 'World champion' : `Amateur no. ${w.amRanking(m.div).indexOf(m) + 1}`}. ${esc(m.style)}, ${s.f.height} cm, reach ${s.f.reach}.</p>
+          <p>${P.rec(m)}, ${Math.floor(w.age(m))}, ${P.nation(m)}. ${c.pro ? w.place(m) ? `Ranked ${w.place(m)}` : 'World champion' : `Amateur no. ${w.amRanking(m.div).indexOf(m) + 1}`}. ${esc(m.style)}, ${U.height(s.f.height)}, reach ${U.reach(s.f.reach)}.</p>
           <p><b class="${s.diff > 2 ? 'neg' : s.diff < -2 ? 'pos' : ''}">${s.word}.</b> Watch his ${s.strong.slice(0, 2).map((k) => P.low(k)).join(' and ')}. Weak spot: ${P.low(s.weak[0])}.</p>
           <p class="dim">${o.rounds} rounds at ${P.hall(c.venue(o), o.city)}, ${P.weeks(o.w - c.w)}.${o.purse ? ` Purse <b>${P.money(o.purse)}</b>.` : ''}</p>${clash ? '<p class="warn">Too soon: the doctors have not cleared you.</p>' : ''}${cup ? `<p class="warn">Signing cancels your place at the ${esc(c.entered.name)}.</p>` : ''}
           <div class="acts"><button class="primary" type="button" data-act="sign" data-i="${i}" ${clash || block ? 'disabled' : ''}>Sign</button>${o.purse && !o.haggled ? `<button type="button" data-act="haggle" data-i="${i}">Ask for more money</button>` : ''}</div></div></article>`; };

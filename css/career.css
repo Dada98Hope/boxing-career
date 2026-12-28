@@ -96,3 +96,5 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .plaques { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0 18px; } .plaques div { background: var(--field); border: 1px solid #7a6426; border-radius: 10px; padding: 14px 10px; text-align: center; display: grid; gap: 4px; justify-items: center; align-content: start; } .plaques span { color: var(--dim); font-size: 14px; } .plaques em { font-style: normal; font-weight: 700; color: var(--tape); }
 @media (max-width: 700px) { .plaques { gap: 6px; } .plaques div { padding: 8px 4px; } .plaques .pic { width: 74px; } .plaques b { font-size: 14px; } .plaques span { font-size: 12px; } }
 .plaques .link { text-align: center; }
+
+.sure { margin-top: 4px; } .danger { background: var(--red); border-color: var(--red); color: #fff; } .fields label small { display: block; color: var(--dim); font-size: 13px; }

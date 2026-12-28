@@ -11,6 +11,10 @@
   };
   const KEYS = Object.values(GROUPS).flatMap((g) => Object.keys(g));
 
+  /* Arms go with the body: from 10 cm shorter than a man is tall to 16 cm longer. */
+  const reachRange = (height) => [height - 10, height + 16];
+  const fitReach = (height, reach) => { const [lo, hi] = reachRange(height); return Math.max(lo, Math.min(hi, reach)); };
+
   /* Aggression is a tendency, not a quality, so it stays out of the overall. */
   const OVR_W = { speed: 1.2, strength: 1, stamina: 1.1, reflexes: 1.1, body: 0.6, chin: 0.8, cutRes: 0.2, jab: 1, power: 1.1, footwork: 1, defense: 1.3, inside: 0.9, counter: 0.7, iq: 1.1, workRate: 0.9, heart: 0.5, aggression: 0, recovery: 0.7 };
   const OVR_SUM = Object.values(OVR_W).reduce((a, b) => a + b, 0);
@@ -76,7 +80,7 @@
       nick: rng.pick(NICK),
       style, age, weight: wIdx,
       height, walk,
-      reach: Math.round(w.reach + P.r + (height - w.height - P.h) + rng.gauss(0, 2.5) * vary),
+      reach: fitReach(height, Math.round(w.reach + P.r + (height - w.height - P.h) + rng.gauss(0, 2.5) * vary)),
       stance: P.stance ? (P.stance === 'S' ? 'Southpaw' : 'Orthodox') : rng.chance(0.15) ? 'Southpaw' : 'Orthodox',
       look: BX.makeLook(rng, age),
       temper: opts.temper || rng.pick(Object.keys(BX.TEMPERS)),
@@ -141,5 +145,5 @@
   }
 
   Object.assign(BX, { GROUPS, KEYS, WEIGHTS });
-  BX.Fighter = { overall, scales, generate, develop, project, clone, applyWear, effectiveCliff };
+  BX.Fighter = { overall, scales, generate, develop, project, clone, applyWear, effectiveCliff, reachRange, fitReach };
 })(globalThis);
