@@ -186,6 +186,16 @@
     for (let i = 3; i < n; i += 5) if (q() < 0.6) oval(g, path[i][0] - width * 0.16, path[i][1], width * 0.09, width * 0.3, `rgba(255,205,198,${alpha * 0.42})`);
   }
 
+  /* What old cuts leave behind: pale, shiny, and hairless through an eyebrow. */
+  function scars(g, f) {
+    for (const c of (f.src.look && f.src.look.scars) || []) {
+      const s = siteOf(c.site), x = (s.flip ? 200 - s.at[0] : s.at[0]) + c.at * 7, y = s.at[1] + Math.sin(c.at * 9) * 6, len = s.len * (0.55 + c.sev * 0.16);
+      g.save(); g.translate(x, y); g.rotate((s.flip ? -s.rot : s.rot) + c.at * 0.5); g.lineCap = 'round';
+      const line = (w, col, dy) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(-len / 2, dy); g.quadraticCurveTo(0, dy - 2.4 * c.at, len / 2, dy); g.stroke(); };
+      line(2.6 + c.sev * 0.4, 'rgba(120,52,48,.34)', 0.7); line(1.5 + c.sev * 0.3, 'rgba(244,206,194,.62)', 0); g.restore();
+    }
+  }
+
   function wounds(g, f, now, B) {
     const mir = (p, flip) => (flip ? [200 - p[0], p[1]] : p);
     g.save(); facePath(g, B); g.rect(60, 196, 80, 60); g.clip();
@@ -204,7 +214,8 @@
       const lens = (h) => { g.beginPath(); g.moveTo(-len / 2, 0); g.quadraticCurveTo(-len * 0.12, -h * 1.15, len / 2, -h * 0.1); g.quadraticCurveTo(len * 0.1, h, -len / 2, 0); g.fill(); };
       g.fillStyle = 'rgba(216,128,120,.75)'; lens(open + 1.5);
       g.fillStyle = 'rgb(74,6,9)'; lens(open);
-      if (c.bleed > 0.2) { g.fillStyle = `rgba(172,20,22,${0.5 + c.bleed * 0.4})`; lens(open * 0.62); g.fillStyle = 'rgba(255,196,190,.65)'; g.fillRect(-len * 0.16, -open * 0.35, len * 0.2, 0.7); }
+      if (c.stitched) { g.strokeStyle = '#17120f'; g.lineWidth = 1; const n = Math.max(3, Math.round(len / 3.4)); for (let i = 0; i < n; i++) { const u = -len * 0.42 + (i / (n - 1)) * len * 0.84; g.beginPath(); g.moveTo(u - 0.5, -open - 2.4); g.lineTo(u + 0.5, open + 2.4); g.stroke(); } }
+      else if (c.bleed > 0.2) { g.fillStyle = `rgba(172,20,22,${0.5 + c.bleed * 0.4})`; lens(open * 0.62); g.fillStyle = 'rgba(255,196,190,.65)'; g.fillRect(-len * 0.16, -open * 0.35, len * 0.2, 0.7); }
       else { g.strokeStyle = 'rgba(255,250,235,.17)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-len * 0.42, -open - 2.2); g.quadraticCurveTo(0, -open - 3.6, len * 0.42, -open - 2); g.stroke(); }   // Vaseline over a closed cut
       g.restore();
     }
@@ -300,7 +311,7 @@
 
     hairFront(g, L, w);
     if (o.headgear) headgear(g, w, o.headgear);
-    wounds(g, f, now, B);
+    scars(g, f); wounds(g, f, now, B);
     // sweat
     const wetness = clamp(tired * 1.3 + (f.head > 5 ? 0.12 : 0), 0, 0.9);
     if (wetness > 0.1) {

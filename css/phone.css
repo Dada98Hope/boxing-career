@@ -1,0 +1,80 @@
+/* Phones. Loaded last, so it can overrule the rest. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, select, label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.pic { align-self: flex-start; }
+.gauge em, .calendar button, .drills button { white-space: nowrap; }
+
+/* Held upright */
+@media (max-width: 700px) {
+  .screen { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  h1, #home h1 { font-size: 2.2rem; } .night h1 { font-size: 2.1rem; }
+  .card { padding: 14px; margin-bottom: 12px; border-radius: 10px; }
+  .top { margin-bottom: 12px; } .top > button { margin-bottom: 8px; }
+  /* Anything smaller than 16 px makes the phone zoom in when you type. */
+  select, input[type=number], input[type=text], input:not([type]), label select, label input { font-size: 16px; }
+  button, select, input[type=number] { min-height: 44px; } .name { font-size: 1.2rem; min-height: 44px; } .link { min-height: 0; padding: 4px 0; }
+  input[type=range] { height: 40px; } input[type=range]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -8.5px; } input[type=range]::-moz-range-thumb { width: 24px; height: 24px; }
+  .swatches button { width: 34px; height: 34px; min-height: 0; } .swatches span { flex-basis: 100%; }
+  .go { display: grid; grid-template-columns: minmax(0, 1fr); } .go button { width: 100%; }
+  .presets { flex-wrap: nowrap; overflow-x: auto; margin-inline: -14px; padding-inline: 14px; scrollbar-width: none; } .presets button { flex: none; }
+  .row { grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); font-size: 12px; } .side { gap: 6px; }
+  .officials, .quotes, .med { grid-template-columns: minmax(0, 1fr); }
+  .rules, .facts { gap: 10px; } .check { min-height: 40px; }
+
+  /* career: who you are on top, the week's buttons under your thumb */
+  .cbar { gap: 10px; margin-bottom: 8px; } .cbar h1 { font-size: 1.55rem; } .cbar p { font-size: 14px; } .pic.small { width: 48px; } .cbar dl { gap: 8px; } .cbar dd { font-size: 14px; }
+  #career { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .advance { position: fixed; z-index: 8; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); } .advance:empty { display: none; } .advance button { padding: 10px 8px; min-height: 50px; line-height: 1.15; }
+  #toast { bottom: calc(88px + env(safe-area-inset-bottom)); width: max-content; text-align: center; }
+  .tabs { position: sticky; top: 0; z-index: 6; background: var(--bg); margin: 0 -12px 12px; padding: 0 8px; } .tabs button { min-height: 46px; padding: 10px 11px; }
+  .cols { gap: 12px; } .poster { min-height: 0; } .cols > div > .card { margin-bottom: 12px; }
+  .versus { gap: 10px; } .versus b { font-size: 1.05rem; } .versus > i { font-size: 1.4rem; }
+  .versus.big { gap: 10px; } .versus.big > div { flex: 1 1 40%; } .versus.big .pic { width: min(100%, 130px); } .versus.big h2 { font-size: 1.15rem; margin-bottom: 0; } .versus.big td { font-size: 14px; }
+  .offers { gap: 10px; } .offer { padding: 12px; gap: 10px; margin-inline: -4px; } .offer .pic { width: 64px; } .offer h3 { font-size: 1.15rem; } .offer .acts button { flex: 1; }
+  .gauge { grid-template-columns: minmax(80px, 36%) minmax(0, 1fr) auto; gap: 8px; } .gauge em { min-width: 34px; text-align: right; }
+  .step button { width: 44px; height: 44px; } .calendar li, .drills li { gap: 10px; }
+  .news li { grid-template-columns: 62px minmax(0, 1fr); gap: 8px; }
+  .filters label { min-width: 0; flex: 1 1 100%; } .choices { grid-template-columns: minmax(0, 1fr); }
+  .seg button { flex: 1; padding-inline: 8px; } .list td, .list th { padding-right: 8px; font-size: 14px; }
+  .bodyface .pic { width: 104px; } .bodyface { gap: 12px; }
+  #profile { width: 100vw; max-width: 100vw; max-height: 92dvh; margin: auto 0 0; border-radius: 14px 14px 0 0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); } .phead .pic { width: 88px; }
+  /* A record as a list of bouts, not a table that runs off the side. */
+  .stack thead { display: none; } .stack tr { display: grid; grid-template-columns: 74px 48px minmax(0, 1fr); padding: 7px 0; border-bottom: 1px solid var(--line); } .stack td { border: 0; padding: 1px 6px 1px 0; } .stack td:nth-child(4) { grid-column: 3; color: var(--dim); } .stack td:nth-child(5) { grid-column: 3; color: var(--dim); } .stack td:empty { display: none; }
+
+  /* the fight: picture first, corners under it, controls at the bottom */
+  #bout:not(.full) { display: flex; flex-direction: column; min-height: 100dvh; padding: 0 0 calc(112px + env(safe-area-inset-bottom)); }
+  #bout:not(.full) .bar { position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; margin: 0; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); }
+  #bout .bar, #bout[data-view="ring"] .bar { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+  #pause, #full, #skip, #bout .vol { grid-column: span 3; } #speeds { grid-column: span 6; } #views { grid-column: span 4; } #quit { grid-column: span 2; } #quit[hidden] ~ .controls #views { grid-column: span 6; } #bout .clock { display: none; }
+  #bout .controls { display: contents; } #bout .bar button { min-height: 44px; padding: 6px; font-size: 13px; line-height: 1.1; justify-self: stretch; } #bout .bar .vol { gap: 5px; font-size: 0; } #bout .vol::before { content: "Vol"; font-size: 13px; } #bout .vol input { width: auto; flex: 1; min-width: 40px; margin: 0; }
+  #speeds, #bout .bar .vol { order: -1; } #bout .seg button { padding-inline: 2px; } #pause { order: -2; }
+  .arena { gap: 8px; } #bout:not(.full) .ringwrap { border-radius: 0; font-size: 13px; } #bout:not(.full) #ring { aspect-ratio: 1.04; max-height: 62dvh; }
+  #bout:not(.full) .man { border-radius: 0; padding: 8px; display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 8px; align-content: start; } #bout:not(.full) .man canvas { width: 46px; margin: 0; }
+  .man h2 { font-size: 1.05rem; } .man .nick { display: none; } .meter { grid-template-columns: 48px minmax(0, 1fr); font-size: 12px; margin: 3px 0; } .state { margin-top: 2px; font-size: 13px; } .punches, .hurts { font-size: 12px; } .hurts { padding-left: 13px; }
+  #feed { height: auto; min-height: 120px; max-height: 32dvh; border-radius: 0; } .arena.text #feed { height: calc(100dvh - 232px); min-height: 200px; max-height: none; font-size: 16px; }
+  #feed, .log { padding: 10px 12px; }
+  #bout .ringwrap #skipShow { min-height: 44px; padding: 8px 16px; font-size: 15px; } .ringwrap .lower { max-width: 95%; bottom: 62px; }
+  .board.tape { top: 60%; font-size: 11.5px; } .board.tape table, .board.tape th { width: auto; } .board.tape td { padding: 0 8px; }
+  .board.advice { padding-bottom: 60px; } .board.list { top: 42%; }
+  .verdict { padding: 14px 0 12px; } .verdict h1 { font-size: 2.2rem; } .cards th, .cards td { padding: 6px; font-size: 14px; } .cards tbody th { position: sticky; left: 0; background: var(--panel); white-space: normal; min-width: 110px; }
+}
+
+/* Held sideways: the ring gets the height, the corners stand beside it. */
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) {
+  #bout:not(.full) { padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left)); }
+  #bout:not(.full) .bar { display: flex; flex-wrap: nowrap; gap: 6px; margin-bottom: 6px; } #bout .clock { display: none; } #bout .controls { flex-wrap: nowrap; flex: 1; } #bout .bar button { padding: 4px 8px; min-height: 40px; font-size: 13px; white-space: nowrap; } #bout .vol { font-size: 0; gap: 0; } #bout .vol input { width: 60px; }
+  #bout:not(.full) .arena.ring { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; }
+  #bout:not(.full) .arena.ring .ringwrap { grid-column: 2; grid-row: 1; width: calc((100dvh - 62px) * 1.36); min-width: 0; max-width: 62vw; } #bout:not(.full) .arena.ring #man0 { grid-column: 1; grid-row: 1; } #bout:not(.full) .arena.ring #man1 { grid-column: 3; grid-row: 1; }
+  .man { padding: 8px; min-width: 0; } .man canvas { max-width: 64px; } .man .nick { display: none; } .man h2 { font-size: 1rem; } .meter { grid-template-columns: 1fr; font-size: 11px; margin: 3px 0; } .meter i { height: 6px; } .punches, .hurts { font-size: 11px; }
+  .arena.text #feed { height: calc(100dvh - 70px); min-height: 0; } .arena.text { grid-template-columns: 130px minmax(0, 1fr) 130px; } .arena.text #feed { grid-column: 2; grid-row: 1; } .arena.text #man1 { grid-column: 3; }
+  .advance button { padding: 8px 12px; }
+}
+#bout.full { height: 100dvh; }
+#bout.full .bar { padding-left: max(16px, env(safe-area-inset-left)) !important; padding-right: max(16px, env(safe-area-inset-right)) !important; }
+@media (max-width: 700px) {
+  #bout.full[data-view="ring"] .bar { top: auto; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+  #bout.full .arena.ring :is(#bug, .tag) { top: max(12px, env(safe-area-inset-top)); opacity: 1 !important; }
+  #bout.full:not(.idle) .arena.ring .man, #bout.full.paused .arena.ring .man { bottom: calc(118px + env(safe-area-inset-bottom)); } #bout.full .arena.ring .man { bottom: max(2.5%, env(safe-area-inset-bottom)); transition: bottom .25s; }
+  #bout.full:not(.idle) .lower { bottom: calc(178px + env(safe-area-inset-bottom)); }
+  #bout.full:not(.idle) #skipShow { bottom: calc(120px + env(safe-area-inset-bottom)); }
+}

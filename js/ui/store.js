@@ -13,7 +13,8 @@
     /* Save soon, but not after every click. */
     soon(career, ms = 900) { clearTimeout(timer); timer = setTimeout(() => Store.now(career), ms); },
     async now(career) {
-      clearTimeout(timer); const r = career.rec, last = r.pro ? `${r.W}-${r.L}-${r.D}` : `${r.aW}-${r.aL} amateur`;
+      clearTimeout(timer); if (career.brief) { try { await Store.save(career.slot, career.pack()); await Store.save(`${career.slot}Card`, career.brief()); Store.failed = false; } catch (e) { Store.failed = true; console.warn('Could not save', e); } return; }
+      const r = career.rec, last = r.pro ? `${r.W}-${r.L}-${r.D}` : `${r.aW}-${r.aL} amateur`;
       try { await Store.save('career', career.pack()); await Store.save('card', { name: career.f.name, look: career.f.look, year: career.world.year, age: Math.floor(career.age), record: last, div: BX.WEIGHTS[r.div].name, over: !!career.over }); Store.failed = false; }
       catch (e) { Store.failed = true; console.warn('Could not save', e); }
     },

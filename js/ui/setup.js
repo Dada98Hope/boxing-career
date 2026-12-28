@@ -108,7 +108,8 @@
     ['doctor', 'Ringside doctor', { strict: 'Strict', normal: 'Normal', lenient: 'Lenient' }],
     ['weighIn', 'Weigh-in', { 'day before': 'Day before', 'same day': 'Same day' }],
     ['gloves', 'Gloves', { auto: 'By weight (8 or 10 oz)', ...labels(BX.Rules.GLOVES) }],
-    ['venue', 'Venue', labels(BX.Rules.VENUES)],
+    ['venue', 'Venue', 'venue'],
+    ['clinch', 'Clinch', { break: 'Referee parts them', fight: 'Fight out of it' }], ['elbows', 'Elbows', { false: 'Foul', true: 'Allowed' }],
     ['headgear', 'Headgear', { false: 'None', true: 'Worn' }],
     ['vest', 'Clothing', { false: 'Trunks', true: 'Amateur vest' }],
   ];
@@ -128,6 +129,7 @@
     $('#presets').innerHTML = Object.keys(BX.Rules.PRESETS).map((p) => `<button type="button" aria-pressed="${p === state.preset}" data-p="${p}">${p}</button>`).join('');
     $('#rules').innerHTML = FIELDS.map(([k, label, t, min, max]) => `<label>${label}${t === 'number'
       ? `<input type="number" data-r="${k}" min="${min}" max="${max}" value="${r[k]}">`
+      : t === 'venue' ? `<select data-r="venue">${['Boxing', 'Bare knuckle', 'Other'].map((G) => `<optgroup label="${G}">${Object.entries(BX.Rules.VENUES).filter(([, v]) => (v.group || 'Other') === G).map(([v, x]) => `<option value="${v}"${r.venue === v ? ' selected' : ''}>${x.label}, ${x.ring} ft</option>`).join('')}</optgroup>`).join('')}</select>`
       : `<select data-r="${k}">${Object.entries(t).map(([v, l]) => `<option value="${v}"${String(r[k]) === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`}</label>`).join('');
     drawScale(); drawOfficials(); portrait(0); portrait(1);
     $('#presets').onclick = (e) => { const p = e.target.dataset.p; if (p) { state.preset = p; state.rules = copyRules(p); drawRules(); clearOdds(); } };

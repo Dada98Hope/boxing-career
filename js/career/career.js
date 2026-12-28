@@ -222,6 +222,15 @@
         if (b) { used.add(b.id); this.offers.push(this.offer(b, rng.int(3, 6), 3, [], { kind })); }
       }
     }
+    /* The bigger the night, the bigger the hall. Older saves get theirs the first time it is looked at. */
+    venue(o = this.fight) {
+      const cup = this.cup, warm = (w) => { const k = ((w % YEAR) + YEAR) % YEAR; return k > 15 && k < 40; };
+      if (cup) return (cup.v = cup.v || (() => { const N = BX.NATIONS[cup.reach === 'world' || cup.reach === 'region' ? Object.keys(BX.NATIONS)[BX.RNG.hash(`${cup.name}${this.w}`) % Object.keys(BX.NATIONS).length] : this.rec.nat], city = N.cities[BX.RNG.hash(`${cup.name}${this.w}c`) % N.cities.length]; return { ...BX.Rules.venueFor('am', { city: 26, nation: 48, region: 62 }[cup.reach] || 88, city, `${this.world.seed}${cup.name}${this.w}`, { warm: warm(this.w) }), city }; })());
+      if (o.v) return o.v;
+      const foe = this.world.get(o.o), big = o.keys.filter((k) => World.WORLD.includes(k)).length;
+      const hype = !this.pro ? ({ 'Club night': 5, 'Dual meet': 17 }[o.kind] || 9) + Math.max(0, 40 - this.amRank()) * 0.16 + this.medals('National') * 3 : Math.max(big ? 58 : 0, this.fame * 0.62 + (foe ? this.world.fame(foe) : 0) * 0.38 + (big ? 16 + big * 5 : o.keys.length ? 9 : 0) + (o.kind === 'Step up' ? 3 : 0));
+      return (o.v = BX.Rules.venueFor(this.pro ? 'pro' : 'am', hype, o.city, `${this.world.seed}${o.o}${o.w}`, { warm: warm(o.w) }));
+    }
     /* Clash with the calendar, bans and injuries. */
     blocked() { return this.over ? 'Your career is over.' : this.cup ? 'You are in a tournament.' : this.fight ? 'You already have a fight.' : this.banned > this.w ? `The doctors will not clear you for another ${this.banned - this.w} weeks.` : ''; }
     accept(i) {
@@ -332,11 +341,11 @@
 
     /* Who and what, for the engine. You are always the red corner. */
     card() {
-      const { cup, fight } = this, m = cup ? this.cupFoe() : this.world.get(fight.o), P = BX.Rules.PRESETS, young = this.age < 19;
+      const { cup, fight } = this, v = this.venue(), m = cup ? this.cupFoe() : this.world.get(fight.o), P = BX.Rules.PRESETS, young = this.age < 19;
       const base = !this.pro ? P[young ? 'Youth amateur' : 'Amateur'] : P[fight.rounds >= 12 ? 'Title fight' : fight.rounds === 4 ? 'Pro debut' : 'Contender'];
       const b = BX.Fighter.clone(this.world.full(m)); b.attr = { ...b.attr };
       const key = cup ? `${cup.name}${this.w}${cup.left.length}` : 0, seed = cup ? BX.RNG.hash(`${this.world.seed}${key}${m.id}`) : fight.seed;
-      return { a: this.ready(cup ? Math.min(9, cup.trauma * 0.12) : 0), b, rules: { ...base, judges: [...base.judges], rounds: cup ? 3 : fight.rounds }, seed };
+      return { a: this.ready(cup ? Math.min(9, cup.trauma * 0.12) : 0), b, rules: { ...base, judges: [...base.judges], rounds: cup ? 3 : fight.rounds, venue: v.k, place: v.n, fill: v.fill }, seed };
     }
 
     /* The fight is over: records, belts, money, body, reputation. Returns a summary for the screen. */

@@ -59,6 +59,11 @@
       if (!p.vest) { g.strokeStyle = shade(p.skin, -0.5, 0.5); g.lineWidth = 0.03; g.beginPath(); g.moveTo(X - 0.31, 0); g.lineTo(X + 0.05, 0); g.stroke(); }
       else { g.strokeStyle = p.trim; g.lineWidth = 0.045; for (const m of [-1, 1]) { g.beginPath(); g.moveTo(X - 0.27, m * 0.36); g.lineTo(X + 0.25, m * 0.33); g.stroke(); } }
       if (p.look.tattoo && !p.vest) { g.strokeStyle = 'rgba(16,24,32,.5)'; g.lineWidth = 0.035; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(X, 0.46, 0.05 + i * 0.045, 0.4, 5); g.stroke(); } }
+      if (p.f && p.f.gore > 0.04) {                        // what has run down from his face
+        const n = Math.ceil(p.f.gore * 14), q = dice(p.f.i * 7 + 5); g.save(); g.beginPath(); g.ellipse(X, 0, 0.335, SHOULDER + 0.07, 0, 0, TAU); g.clip();
+        for (let i = 0; i < n; i++) { const y = (q() - 0.5) * 1.05, r = 0.04 + q() * 0.09; g.fillStyle = `rgba(128,10,12,${0.35 + q() * 0.4})`; g.beginPath(); g.ellipse(X + 0.33 - q() * 0.36 * p.f.gore - r, y, r * (1.3 + q()), r * 0.6, (q() - 0.5) * 0.6, 0, TAU); g.fill(); }
+        g.restore();
+      }
       if (p.f) { const b = clamp(p.f.bodyD / 80, 0, 0.6); blob(g, X + 0.2, -0.3, 0.17, 0.2, [190, 52, 60], b, 'multiply'); blob(g, X + 0.2, 0.32, 0.17, 0.2, [190, 52, 60], b, 'multiply'); if (p.f.en < 0.85) blob(g, X - 0.08, -0.2, 0.2, 0.3, [255, 255, 255], (0.9 - p.f.en) * 0.36, 'screen'); }
     } else {
       g.strokeStyle = shade(cloth, -0.4, 0.5); g.lineWidth = 0.03; g.beginPath(); g.moveTo(X - 0.3, 0); g.lineTo(X + 0.2, 0); g.stroke();
@@ -75,7 +80,7 @@
       const side = h.side, [sx, sy] = world(p, -0.12, side * SHOULDER * 0.96, p.twist), dx = h.x - sx, dy = h.y - sy, d = Math.hypot(dx, dy) || 0.01;
       const len = Math.max(0.78, d * 0.515), bend = Math.sqrt(Math.max(0, len * len - (d * d) / 4)), nx = -dy / d, ny = dx / d;
       const out = nx * -Math.sin(p.face) + ny * Math.cos(p.face) > 0 ? 1 : -1, k = Math.min(h.bend ?? 0.62, bend) * out * side;
-      const ex = (sx + h.x) / 2 + nx * k, ey = (sy + h.y) / 2 + ny * k, wx = h.x - (h.x - ex) * 0.12, wy = h.y - (h.y - ey) * 0.12;
+      const ex = h.elbow ? h.elbow[0] : (sx + h.x) / 2 + nx * k, ey = h.elbow ? h.elbow[1] : (sy + h.y) / 2 + ny * k, wx = h.x - (h.x - ex) * 0.12, wy = h.y - (h.y - ey) * 0.12;
       g.lineCap = g.lineJoin = 'round';
       const seg = (w, c, off = 0) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(sx - off, sy - off); g.lineTo(ex - off, ey - off); g.stroke(); g.lineWidth = w * 0.82; g.beginPath(); g.moveTo(ex - off, ey - off); g.lineTo(wx - off, wy - off); g.stroke(); };
       seg(0.335, shade(cloth, -0.6)); seg(0.275, shade(cloth, -0.08)); seg(0.1, shade(cloth, 0.24, 0.5), 0.045);

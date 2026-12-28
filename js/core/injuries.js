@@ -29,7 +29,8 @@
 
   /* A head shot of force F landed on f. side: 'L' or 'R' of f's face. */
   /* Where each punch leaves its mark on the face. */
-  const ZONE = { jab: 'nose', cross: 'cheek', leadHook: 'cheek', overhand: 'brow', leadUpper: 'chin', rearUpper: 'chin' };
+  const ZONE = { jab: 'nose', cross: 'cheek', leadHook: 'cheek', overhand: 'brow', leadUpper: 'chin', rearUpper: 'chin', shortHook: 'cheek', shortUpper: 'chin', club: 'brow', elbow: 'brow', leadElbow: 'brow' };
+  const SPLIT = { elbow: 4, leadElbow: 4 };        // a point of bone cuts where a fist bruises
 
   function headHit(bout, f, F, side, punch) {
     const { rng, rules } = bout;
@@ -55,7 +56,7 @@
     }
 
     // Open cuts get worse; otherwise there is a chance of a new one.
-    if (rng.chance((F * 0.0021 * rules.cut) / skin)) {
+    if (rng.chance((F * 0.0021 * (SPLIT[punch] ? Math.max(rules.cut, SPLIT[punch] * 2.5) : rules.cut)) / skin)) {
       const old = f.cuts.length && rng.chance(0.55) ? rng.pick(f.cuts) : null;
       if (old) {
         old.sev = Math.min(4, old.sev + rng.range(0.4, 1.1));
@@ -74,6 +75,7 @@
 
     if (punch === 'jab' || punch === 'cross') { if ((f.breaks.nose || f.marks.nose > 0.5) && F > 1.4) f.noseBleed = Math.min(1, f.noseBleed + F * 0.09); }
     const bone = F * rules.bone;
+    if ((rules.bare || rules.gloveKey === 'mma') && F > 3.2 && f.teeth < 6 && rng.chance(F * 0.006)) { f.teeth++; f.noseBleed = Math.max(f.noseBleed, 0.4); bout.emit({ type: 'injury', who: f.i, kind: 'tooth', label: 'Tooth knocked out' }); }
     if (rng.chance(bone * 0.00042)) addBreak(bout, f, 'nose');
     if (F > 2.6 && rng.chance((bone * 0.00016) / tough(f.a.chin))) addBreak(bout, f, 'jaw');
     if (F > 2.6 && f.swell[side] > 0.6 && rng.chance(bone * 0.00028)) addBreak(bout, f, 'orbital');
@@ -132,6 +134,7 @@
     const out = [];
     if (knockedOut) out.push({ label: 'Concussion', weeks: 12 });
     for (const k in f.breaks) out.push({ label: BREAKS[k].label, weeks: BREAKS[k].weeks });
+    if (f.teeth) out.push({ label: f.teeth > 1 ? `${f.teeth} teeth lost` : 'Lost a tooth', weeks: 1 });
     for (const c of f.cuts) out.push({ label: `${c.sev > 2.4 ? 'Deep cut' : c.sev > 1.4 ? 'Cut' : 'Small cut'}, ${c.site}`, weeks: Math.round(1 + c.sev * 1.8) });
     for (const s of ['L', 'R']) if (f.swell[s] > 0.5) out.push({ label: `${s === 'L' ? 'Left' : 'Right'} eye ${f.swell[s] >= 1 ? 'swollen shut' : 'swollen'}`, weeks: f.swell[s] >= 1 ? 3 : 1 });
     return out.sort((a, b) => b.weeks - a.weeks);

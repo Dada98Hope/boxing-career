@@ -21,6 +21,11 @@
 
   const TAUNT = ['{a} drops his hands and sticks out his chin.', '{a} shakes his head at {b}: nothing there.', '{a} waves {b} in.', '{a} winds up the bolo punch for the crowd.'];
 
+  const PLAN = {
+    box: '{a} comes out on his toes. The corner wants him to box.', pressure: '{a} walks straight out to the middle. He means to crowd him now.', body: 'New orders for {a}: go downstairs.',
+    counter: '{a} stands off this time and waits for a mistake.', hunt: '{a} needs something big, and he knows it.', survive: '{a} looks like he only wants to get through this one.',
+  };
+
   class Commentary {
     constructor(bout, seed = 1) {
       this.bout = bout;
@@ -67,7 +72,12 @@
         case 'count': if (bout.f[ev.who].down) this.say(ev, `${['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][ev.n]}...`, 'count'); break;
         case 'rise': this.say(ev, ev.n >= 9 ? `${who.last} just beats the count!` : `${who.last} is up at ${ev.n}.`, 'hot'); break;
         case 'resume': this.say(ev, `The referee has a look and waves them on.`); break;
-        case 'clinch': if (this.rng.chance(0.3)) this.say(ev, `${F[ev.by].last} ties him up.`); break;
+        case 'clinch': if (this.rng.chance(0.3)) this.say(ev, this.rng.pick(ev.hold === 'smother' ? [`${F[ev.by].last} grabs on for dear life.`, `${F[ev.by].last} smothers him and hangs on.`] : ev.hold === 'collar' ? [`${F[ev.by].last} hooks a hand behind the neck.`, `${F[ev.by].last} gets a collar tie.`] : [`${F[ev.by].last} ties him up.`, `They lock up, heads on shoulders.`])); break;
+        case 'grip': if (this.rng.chance(0.4)) this.say(ev, `${F[ev.by].last} wins the inside position.`, `c${ev.by}`); break;
+        case 'break': if (ev.by !== null && this.rng.chance(0.4)) this.say(ev, `${F[ev.by].last} shoves him off.`); break;
+        case 'halt': if (ev.call === 'point') this.say(ev, `The clock is stopped while the referee tells the judges.`); break;
+        case 'feint': if (ev.bite && ev.time - this.last > 4 && this.rng.chance(0.3)) this.say(ev, this.rng.pick([`${F[ev.by].last} feints and he bites on it.`, `Lovely feint by ${F[ev.by].last}.`]), `c${ev.by}`); break;
+        case 'plan': { const p = PLAN[ev.plan]; if (p) this.say(ev, p.replace('{a}', F[ev.by].last), `c${ev.by}`); break; }
         case 'doctor': this.say(ev, ev.stop ? `The doctor has seen enough of ${who.last}.` : `The doctor takes a look at ${who.last} and lets it go on.`, 'hot'); break;
         case 'roundEnd': this.roundEnd(ev, bout); break;
         case 'taunt': this.say(ev, this.fill(TAUNT, F[ev.by], F[1 - ev.by]), `c${ev.by}`); break;
@@ -138,6 +148,7 @@
         jaw: () => `Something is wrong with ${n}'s jaw.`,
         orbital: () => `${n} is pawing at his eye. That could be the orbital bone.`,
         ribs: () => `${n} winces and drops his elbow. The ribs may have gone.`,
+        tooth: () => `Something white just flew out of ${n}'s mouth. That was a tooth!`,
         handL: () => `${n} shakes out his left hand. He may have broken it.`,
         handR: () => `${n} shakes out his right hand. He may have broken it.`,
       }[ev.kind];
