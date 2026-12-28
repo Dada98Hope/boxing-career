@@ -21,10 +21,11 @@
       <div class="modes"><button class="mode" data-go2="new" type="button"><b>${card ? 'New boxing career' : 'Boxing career'}</b><span>Start at 16 as an amateur. Medals, money, four world belts, and a century of history.</span></button>
         <button class="mode raw" data-go2="bare" type="button"><b>${raw ? 'New bare-knuckle career' : 'Bare-knuckle career'}</b><span>Start at 20 in a barn. Ten organisations up to the BKC, no gloves, and a body that will not last.</span></button></div>
       <div class="go"><button data-go2="lab" type="button">Single fight</button></div>
-      ${Store.failed ? '<p class="warn">This browser is not letting the page save. You can play, but the career will be lost when you close it.</p>' : ''}`;
+      ${Store.failed ? '<p class="warn">This browser is not letting the page save. You can play, but the career will be lost when you close it.</p>' : ''}${BX.Version.line()}`;
     P.paint($('#home'), null, { raw: raw && { look: raw.look } });
     $('#home').onclick = async (e) => {
       const at = e.target.closest('[data-go2]'), go = at && at.dataset.go2; if (!go) return;
+      if (go === 'news') return BX.Version.show();
       if (go === 'bare') return create(!!raw, true); if (go === 'bareload') { at.textContent = 'Loading'; at.disabled = true; return BX.BareView.load().catch((err) => { console.error(err); toast('That save could not be opened.'); home(); }); }
       if (go === 'lab') return BX.App.show('setup'); if (go === 'new') return create(!!card);
       e.target.textContent = 'Loading'; e.target.disabled = true;
