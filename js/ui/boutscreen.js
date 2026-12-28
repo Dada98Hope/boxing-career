@@ -12,7 +12,7 @@
     const talk = new BX.Commentary(bout, seed), rec = new BX.Recorder(bout), ring = new BX.RingView($('#ring'), bout);
     const me = (live = { bout, talk, rec, ring, view, speed: view === 'text' ? 8 : 1, paused: false, acc: 0, wait: 0, prev: performance.now(), onDone, onQuit, hud: 0, held: [], shown: false });
 
-    $('#feed').innerHTML = '';
+    $('#feed').innerHTML = ''; $('#count').hidden = $('#caption').hidden = true;
     // The verdict stays off the page until the announcer has read it.
     me.reveal = () => { me.shown = true; me.held.splice(0).forEach(addLine); };
     talk.onLine((l) => { if (me.quiet) return; if (/\bhold\b/.test(l.cls) && !me.shown) me.held.push(l); else addLine(l); });
@@ -91,6 +91,7 @@
     li.className = l.cls;
     li.innerHTML = `<time>${l.cls === 'round' ? '' : l.clock}</time><span>${esc(l.text)}</span>`;
     feed.append(li);
+    if (live && !live.quiet && !/count|hold/.test(l.cls)) { live.said = l; live.saidT = performance.now() + 2200 + l.text.length * 45; }
     if (stick) feed.scrollTop = feed.scrollHeight;
   }
 
@@ -131,6 +132,20 @@
     requestAnimationFrame(frame);
   }
 
+  /* The referee's count, big over the ring, and the commentary where there is no room for the feed. */
+  function counting(m, show) {
+    const { bout } = m, c = bout.count, box = $('#count'), now = performance.now();
+    if (c && !show.on) { m.counted = now + 1100; m.countOn = c; }
+    // It stays up for a moment afterwards, so the ten, or the man getting up, is seen.
+    if (m.countOn && m.counted > now) {
+      const { who, n } = m.countOn, o = bout.f[who];
+      const html = `<b>${n || ''}</b><span class="${who ? 'blue' : 'red'}">${esc(o.last)} ${n >= 10 ? 'is out' : o.down ? 'is down' : 'is up'}</span>`; if (html !== m.countHtml) box.innerHTML = m.countHtml = html;
+    }
+    box.hidden = !(c && !show.on) && !(m.counted > now && !m.paused);
+    const cap = $('#caption'), l = m.said, on = big && m.view === 'ring' && !show.on && l && (m.saidT > now || m.paused);
+    cap.hidden = !on; if (on && cap.textContent !== l.text) { cap.textContent = l.text; cap.className = l.cls; }
+  }
+
   function hud(m) {
     const { bout, show } = m, rest = bout.phase === 'rest', time = BX.clock(Math.ceil(rest ? Math.max(0, bout.restT) : bout.clock));
     $('#roundNo').textContent = `Round ${Math.max(1, bout.round)} of ${bout.rules.rounds}`;
@@ -140,6 +155,7 @@
     $('#bug').classList.toggle('resting', rest);
     bout.f.forEach((f, i) => { const s = $('#bug').children[i]; s.classList.toggle('hurt', bout.phase === 'fight' && f.daze > 0.4); });
     $('#bout').classList.toggle('show', show.on);
+    counting(m, show);
     const btn = $('#skipShow'); btn.hidden = !show.on; if (show.on) btn.textContent = show.skipLabel;
     for (const f of bout.f) {
       const el = $(`#man${f.i}`), cv = $('canvas', el), k = Math.min(2, root.devicePixelRatio || 1) * 0.9, g = cv.getContext('2d');

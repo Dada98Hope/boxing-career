@@ -1,6 +1,6 @@
 /* node tests/check.js  -- fast correctness checks (seconds, not minutes) */
 const assert = require('assert');
-for (const f of ['core/rng', 'core/looks', 'core/people', 'core/styles', 'core/fighter', 'core/rules', 'core/injuries', 'core/scoring', 'core/engine', 'ui/commentary']) require(`../js/${f}.js`);
+for (const f of ['core/rng', 'core/looks', 'core/people', 'core/styles', 'core/fighter', 'core/rules', 'core/injuries', 'core/scoring', 'core/engine', 'ui/units', 'ui/commentary']) require(`../js/${f}.js`);
 const BX = globalThis.BX, rng = new BX.RNG(42), seen = {};
 
 for (let s = 0; s < 240; s++) {

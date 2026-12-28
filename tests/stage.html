@@ -2,7 +2,7 @@
 <!-- Shows single moments of the broadcast: stage('Bareknuckle', seed, 'corner'). -->
 <style>body{padding:10px}#grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}</style><div id="grid"></div>
 <script>
-const files=['core/rng','core/looks','core/people','core/styles','core/fighter','core/rules','core/injuries','core/scoring','core/engine','ui/commentary','ui/paint','ui/faceview','ui/arena','ui/figure','ui/fall','ui/recorder','ui/ringview'];
+const files=['core/rng','core/looks','core/people','core/styles','core/fighter','core/rules','core/injuries','core/scoring','core/engine','ui/units','ui/commentary','ui/paint','ui/faceview','ui/arena','ui/figure','ui/fall','ui/recorder','ui/ringview'];
 document.write(files.map(f=>`<script src="../js/${f}.js?${Date.now()}"><\/script>`).join(''));
 document.write('<script>BX.$=(s,e=document)=>e.querySelector(s);BX.esc=s=>String(s);<\/script><script src="../js/ui/broadcast.js?'+Date.now()+'"><\/script>');
 </script>

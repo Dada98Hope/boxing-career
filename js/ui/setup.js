@@ -1,6 +1,6 @@
 /* Setup screen: tale of the tape, rules, and quick odds. */
 (function (root) {
-  const BX = (root.BX = root.BX || {});
+  const BX = (root.BX = root.BX || {}), U = BX.Units;
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   BX.$ = $; BX.esc = esc;
@@ -36,8 +36,8 @@
   /* What the scales will do to him, in words. */
   function scaleNote(f) {
     const s = BX.Fighter.scales(f, state.rules.weighIn === 'same day');
-    if (!s.limit) return `No limit at heavyweight. Fights at ${Math.round(s.fight)} lb.`;
-    const how = s.cut < 0.005 ? 'No cut needed.' : `Cuts ${(s.cut * 100).toFixed(0)}%, weighs in at ${Math.round(s.weighIn)}, fights at ${Math.round(s.fight)} lb.`;
+    if (!s.limit) return `No limit at heavyweight. Fights at ${U.wt(s.fight)}.`;
+    const how = s.cut < 0.005 ? 'No cut needed.' : `Cuts ${(s.cut * 100).toFixed(0)}%, weighs in at ${U.wt(s.weighIn)}, fights at ${U.wt(s.fight)}.`;
     return how + (s.drain > 0.7 ? ' A brutal cut: stamina and chin will suffer.' : s.drain > 0.2 ? ' A hard cut that will cost him some stamina.' : '');
   }
   const drawScale = () => state.fighters.forEach((f, i) => { const s = BX.Fighter.scales(f, state.rules.weighIn === 'same day'), el = $(`#corner${i} .scale`); if (!el) return; el.textContent = scaleNote(f); el.classList.toggle('warn', s.drain > 0.2); });
@@ -60,7 +60,7 @@
 
   function drawCorner(i) {
     const f = state.fighters[i], el = $(`#corner${i}`);
-    const num = (k, label, min, max) => `<label>${label}<input type="number" data-k="${k}" min="${min}" max="${max}" value="${Math.round(f[k])}"></label>`;
+    const num = (k, label, min, max, kind = '') => `<label>${label}<input type="number" data-k="${k}" data-kind="${kind}" data-lo="${min}" data-hi="${max}" min="${U.show(min, kind)}" max="${U.show(max, kind)}" value="${U.show(f[k], kind)}"></label>`, len = U.metric ? 'cm' : 'inches';
     el.innerHTML = `
       <div class="who"><canvas class="face" aria-hidden="true"></canvas><input class="name" data-k="name" maxlength="28" aria-label="Name" value="${esc(f.name)}"><b class="ovr" title="Overall">${Math.round(BX.Fighter.overall(f))}</b></div>
       <label class="persona">Persona<select data-k="style">${styleOptions(f.style)}</select></label>
@@ -69,7 +69,7 @@
       <p class="desc short">${esc(BX.TEMPERS[f.temper].desc)}</p>
       <div class="facts">
         <label>Stance<select data-k="stance">${['Orthodox', 'Southpaw'].map((s) => `<option${s === f.stance ? ' selected' : ''}>${s}</option>`).join('')}</select></label>
-        ${num('height', 'Height (cm)', 145, 215)}${num('reach', 'Reach (cm)', 140, 230)}${num('walk', 'Weight (lb)', BX.WEIGHTS[f.weight].open ? 200 : Math.round(BX.WEIGHTS[f.weight].lb * 0.94), BX.WEIGHTS[f.weight].open ? 320 : Math.round(BX.WEIGHTS[f.weight].lb * 1.2))}${num('age', 'Age', 16, 45)}${num('potential', 'Potential', 1, 99)}${num('cliffAge', 'Age cliff', 26, 42)}
+        ${num('height', `Height (${len})`, 145, 215, 'len')}${num('reach', `Reach (${len})`, 140, 230, 'len')}${num('walk', `Weight (${U.metric ? 'kg' : 'lb'})`, BX.WEIGHTS[f.weight].open ? 200 : Math.round(BX.WEIGHTS[f.weight].lb * 0.94), BX.WEIGHTS[f.weight].open ? 320 : Math.round(BX.WEIGHTS[f.weight].lb * 1.2), 'wt')}${num('age', 'Age', 16, 45)}${num('potential', 'Potential', 1, 99)}${num('cliffAge', 'Age cliff', 26, 42)}
       </div>
       <p class="scale"></p>
       <div class="arc">${arc(f)}</div>
@@ -86,7 +86,7 @@
     el.querySelectorAll('[data-k]').forEach((inp) => (inp.onchange = () => {
       const k = inp.dataset.k;
       if (k === 'style') { const keep = { name: f.name, nick: f.nick, age: f.age, look: f.look, temper: f.temper, cliffAge: f.cliffAge }; newFighter(i, inp.value, BX.Fighter.overall(f)); Object.assign(state.fighters[i], keep); return render(); }
-      if (inp.type === 'number') f[k] = BX.clamp(+inp.value || +inp.min, +inp.min, +inp.max);
+      if (inp.type === 'number') f[k] = BX.clamp(U.read(+inp.value || +inp.min, inp.dataset.kind), +inp.dataset.lo, +inp.dataset.hi);
       else f[k] = k === 'name' ? inp.value.trim() || 'Unknown' : inp.value;
       drawCorner(i); clearOdds();
     }));
@@ -129,7 +129,7 @@
     $('#presets').innerHTML = Object.keys(BX.Rules.PRESETS).map((p) => `<button type="button" aria-pressed="${p === state.preset}" data-p="${p}">${p}</button>`).join('');
     $('#rules').innerHTML = FIELDS.map(([k, label, t, min, max]) => `<label>${label}${t === 'number'
       ? `<input type="number" data-r="${k}" min="${min}" max="${max}" value="${r[k]}">`
-      : t === 'venue' ? `<select data-r="venue">${['Boxing', 'Bare knuckle', 'Other'].map((G) => `<optgroup label="${G}">${Object.entries(BX.Rules.VENUES).filter(([, v]) => (v.group || 'Other') === G).map(([v, x]) => `<option value="${v}"${r.venue === v ? ' selected' : ''}>${x.label}, ${x.ring} ft</option>`).join('')}</optgroup>`).join('')}</select>`
+      : t === 'venue' ? `<select data-r="venue">${['Boxing', 'Bare knuckle', 'Other'].map((G) => `<optgroup label="${G}">${Object.entries(BX.Rules.VENUES).filter(([, v]) => (v.group || 'Other') === G).map(([v, x]) => `<option value="${v}"${r.venue === v ? ' selected' : ''}>${x.label}, ${U.ring(x.ring)}</option>`).join('')}</optgroup>`).join('')}</select>`
       : `<select data-r="${k}">${Object.entries(t).map(([v, l]) => `<option value="${v}"${String(r[k]) === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`}</label>`).join('');
     drawScale(); drawOfficials(); portrait(0); portrait(1);
     $('#presets').onclick = (e) => { const p = e.target.dataset.p; if (p) { state.preset = p; state.rules = copyRules(p); drawRules(); clearOdds(); } };
@@ -169,9 +169,11 @@
     })();
   }
 
+  const drawWeights = () => { $('#weight').innerHTML = BX.WEIGHTS.map((w, i) => `<option value="${i}"${i === state.weight ? ' selected' : ''}>${w.name}, ${w.open ? `over ${U.wt(200)}` : U.wt(w.lb)}</option>`).join(''); };
+  BX.redrawSetup = () => { drawWeights(); render(); drawRules(); };
   BX.initSetup = function () {
     newFighter(0); newFighter(1);
-    $('#weight').innerHTML = BX.WEIGHTS.map((w, i) => `<option value="${i}"${i === state.weight ? ' selected' : ''}>${w.name}, ${w.lb} lb</option>`).join('');
+    drawWeights(); $('#setupUnits').innerHTML = U.control();
     $('#weight').onchange = (e) => {
       const from = BX.WEIGHTS[state.weight], to = BX.WEIGHTS[+e.target.value];
       state.weight = +e.target.value;

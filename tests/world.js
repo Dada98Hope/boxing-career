@@ -1,6 +1,6 @@
 /* node tests/world.js [seed]  -- runs a century and checks that it looks like boxing */
 const assert = require('assert');
-for (const f of ['core/rng', 'core/looks', 'core/people', 'core/styles', 'core/fighter', 'core/rules', 'core/injuries', 'core/scoring', 'core/engine', 'career/nations', 'career/world']) require(`../js/${f}.js`);
+for (const f of ['core/rng', 'core/looks', 'core/people', 'core/styles', 'core/fighter', 'core/rules', 'core/injuries', 'core/scoring', 'core/engine', 'career/nations', 'career/hall', 'career/world']) require(`../js/${f}.js`);
 const BX = globalThis.BX, W = BX.World, t0 = Date.now(), w = new W(+process.argv[2] || 7);
 let least = 1e9;
 while (w.year < 2026) { w.step(); if (w.w % 52 === 0) for (const d of w.div) least = Math.min(least, d.pro.length); }
@@ -21,6 +21,7 @@ for (const [d, D] of w.div.entries()) {      // champions first, most belts on t
   D.rankAt = -99; const r = w.ranking(d).map((i) => w.get(i)), belts = r.map((m) => w.worldBelts(m).length), places = r.map((m) => w.place(m)), n = belts.filter(Boolean).length;
   assert(belts.every((b, i) => !i || b <= belts[i - 1])); assert.deepStrictEqual(places, r.map((_, i) => (i < n ? 0 : i - n + 1)));
 }
+{ const H = BX.Hall.ofBoxing(w); console.log(`hall of fame: ${H.in.length} men, best ${H.in[0][0].name} with ${H.in[0][1]}`); assert(H.in.every(([m, p], i) => m.st === 'ret' && p >= 100 && Number.isFinite(p) && (!i || p <= H.in[i - 1][1]))); if (w.year >= 2020) assert(H.in.length > 80 && H.in.length < 280); }
 const size = JSON.stringify({ ...w.pack(), men: [...w.men] }).length; console.log(`save ${(size / 1e6).toFixed(1)} MB`);
 const again = W.unpack(structuredClone(w.pack())); for (let i = 0; i < 20; i++) { w.step(); again.step(); } assert.strictEqual(JSON.stringify([...w.men]), JSON.stringify([...again.men]));
 console.log('World checks passed');

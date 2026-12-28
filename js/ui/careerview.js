@@ -1,10 +1,10 @@
 /* The career screens: main menu, making a fighter, the week, and everything behind the tabs. */
 (function (root) {
   const BX = (root.BX = root.BX || {});
-  const { $, esc, clamp, WEIGHTS, World, Career, Parts: P, Store } = BX, { BELTS, WORLD } = World, { overall } = BX.Fighter;
+  const { $, esc, clamp, WEIGHTS, World, Career, Parts: P, Store, Units: U } = BX, { BELTS, WORLD } = World, { overall } = BX.Fighter;
   const el = () => $('#career');
   const V = (BX.view = { c: null, tab: 'week', phase: 'base', rank: { d: null, who: 'pro' }, hist: { d: 5, key: 'CBA', what: 'champs' }, draft: null, busy: false, last: null });
-  const TABS = [['week', 'This week'], ['fights', 'Fights'], ['gym', 'Training'], ['food', 'Food and weight'], ['team', 'Team'], ['ranks', 'Rankings'], ['world', 'World'], ['me', 'My career']];
+  const TABS = [['week', 'This week'], ['fights', 'Fights'], ['gym', 'Training'], ['food', 'Food and weight'], ['team', 'Team'], ['ranks', 'Rankings'], ['world', 'World'], ['hall', 'Hall of Fame'], ['me', 'My career']];
   const PHASES = { base: 'Between fights', camp: 'Fight camp', taper: 'Fight week' };
   let toastT = 0;
   function toast(text) { const t = $('#toast'); t.textContent = text; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 4200); }
@@ -20,7 +20,7 @@
       ${raw ? `<section class="card resume knuckle">${P.face('raw')}<div><h2>${esc(raw.name)}</h2><p>Bare knuckle. ${esc(raw.org)}, ${raw.record}. ${raw.over ? 'Finished' : `Aged ${raw.age}`}, ${raw.year}.</p><button class="primary" data-go2="bareload" type="button">${raw.over ? 'Look back' : 'Continue'}</button></div></section>` : ''}
       <div class="modes"><button class="mode" data-go2="new" type="button"><b>${card ? 'New boxing career' : 'Boxing career'}</b><span>Start at 16 as an amateur. Medals, money, four world belts, and a century of history.</span></button>
         <button class="mode raw" data-go2="bare" type="button"><b>${raw ? 'New bare-knuckle career' : 'Bare-knuckle career'}</b><span>Start at 20 in a barn. Ten organisations up to the BKC, no gloves, and a body that will not last.</span></button></div>
-      <div class="go"><button data-go2="lab" type="button">Single fight</button></div>
+      <div class="go"><button data-go2="lab" type="button">Single fight</button>${U.control()}</div>
       ${Store.failed ? '<p class="warn">This browser is not letting the page save. You can play, but the career will be lost when you close it.</p>' : ''}${BX.Version.line()}`;
     P.paint($('#home'), null, { raw: raw && { look: raw.look } });
     $('#home').onclick = async (e) => {
@@ -44,13 +44,13 @@
     const TALENT = raw ? [['gifted', 'Born to it', 'Heavy hands and no fear. The BKC title is there if your body holds.'], ['good', 'Tough and talented', 'You can reach the BKC. The belt would take a great night.'], ['honest', 'Just stubborn', 'Every rung is a war. The small rooms will love you.']] : [['gifted', 'Gifted', 'Coaches stop talking when you hit the bag. World titles are realistic.'], ['good', 'Talented', 'A real prospect. A world title if you do nearly everything right.'], ['honest', 'Honest worker', 'No gifts. Every step up has to be earned.']];
     const draw = () => {
       const w = WEIGHTS[d.weight];
-      el().innerHTML = `<header class="top"><button type="button" data-n="back">Main menu</button><h1>${raw ? 'New bare-knuckle career' : 'New career'}</h1><p>${raw ? 'You are 20. Nobody knows your name, and nobody will lend you gloves.' : 'You are 16 and have never boxed for real.'}</p></header>
+      el().innerHTML = `<header class="top"><button type="button" data-n="back">Main menu</button><h1>${raw ? 'New bare-knuckle career' : 'New career'}</h1><p>${raw ? 'You are 20. Nobody knows your name, and nobody will lend you gloves.' : 'You are 16 and have never boxed for real.'}</p>${U.control(draw)}</header>
       <section class="card make"><div class="lookbox">${P.face('look')}
         ${[['skin', 'Skin'], ['hairColor', 'Hair colour'], ['eyes', 'Eyes']].map(([k, l]) => `<div class="swatches" role="group" aria-label="${l}"><span>${l}</span>${BX.LOOKS[k].map((c, i) => `<button type="button" data-look="${k}" data-v="${c}" style="background:${c}" aria-label="${l} ${i + 1}" aria-pressed="${d.look[k] === c}"></button>`).join('')}</div>`).join('')}
         <div class="pair">${[['hair', 'Hair'], ['beard', 'Beard'], ['build', 'Face'], ['nose', 'Nose']].map(([k, l]) => `<label>${l}<select data-lk="${k}">${opt(BX.LOOKS[k], d.look[k])}</select></label>`).join('')}</div><button type="button" data-n="look">Random look</button></div>
       <div class="fields"><div class="pair"><label>Name<input class="name" data-k="name" maxlength="28" value="${esc(d.name)}"></label><label>Nickname (optional)<input class="name" data-k="nick" maxlength="20" value="${esc(d.nick)}"></label>
-        <label>Country<select data-k="nat">${opt(Object.keys(N), d.nat)}</select></label><label>Weight class${raw ? ' (you also fight one up and one down)' : ''}<select data-k="weight">${WEIGHTS.map((x, i) => `<option value="${i}"${i === d.weight ? ' selected' : ''}>${x.name}, ${x.open ? 'over 200' : x.lb} lb</option>`).join('')}</select></label>
-        <label>Height, ${d.height} cm<input type="range" data-k="height" min="${w.height - 10}" max="${w.height + 12}" value="${d.height}"></label><label>Reach, ${d.reach} cm<input type="range" data-k="reach" min="${w.reach - 12}" max="${w.reach + 14}" value="${d.reach}"></label>
+        <label>Country<select data-k="nat">${opt(Object.keys(N), d.nat)}</select></label><label>Weight class${raw ? ' (you also fight one up and one down)' : ''}<select data-k="weight">${WEIGHTS.map((x, i) => `<option value="${i}"${i === d.weight ? ' selected' : ''}>${x.name}, ${x.open ? `over ${U.wt(200)}` : U.wt(x.lb)}</option>`).join('')}</select></label>
+        <label>Height, ${U.height(d.height)}<input type="range" data-k="height" min="${w.height - 10}" max="${w.height + 12}" value="${d.height}"></label><label>Reach, ${U.reach(d.reach)}<input type="range" data-k="reach" min="${w.reach - 12}" max="${w.reach + 14}" value="${d.reach}"></label>
         <label>Stance<select data-k="stance">${opt(['Orthodox', 'Southpaw'], d.stance)}</select></label><label>Temperament<select data-k="temper">${opt(Object.keys(BX.TEMPERS), d.temper)}</select></label></div>
         <label>Fighting style<select data-k="style">${fam.map((f) => `<optgroup label="${f}">${opt(Object.keys(BX.STYLES).filter((s) => BX.STYLES[s].family === f), d.style)}</optgroup>`).join('')}</select></label><p class="dim">${esc(BX.STYLES[d.style].desc)}</p>
         <div class="choices" role="group" aria-label="Talent">${TALENT.map(([k, l, t]) => `<button type="button" data-t="${k}" aria-pressed="${d.talent === k}"><b>${l}</b>${t}</button>`).join('')}</div>
@@ -94,10 +94,10 @@
     const { c } = V; if (!c) return; const r = c.rec, w = WEIGHTS[r.div], belts = c.over ? [] : c.world.beltsOf(r);
     const keep = root.scrollY;
     el().innerHTML = `<header class="cbar"><div class="id">${P.face(c.id, 'small')}<div><h1>${esc(c.f.name)}</h1><p>${Math.floor(c.age)}, ${w.name.toLowerCase()}, ${P.rec(r)}${c.over ? '' : c.pro ? c.rank() ? `, ranked ${c.rank()}` : ', world champion' : `, no. ${c.amRank()}`}</p>${belts.length ? `<div class="mybelts">${P.belts(belts)}</div>` : ''}</div></div>
-      <dl><div><dt>Date</dt><dd>${P.date(c.w)}</dd></div><div><dt>Money</dt><dd class="${c.money < 0 ? 'neg' : ''}">${P.money(c.money)}</dd></div><div><dt>Weight</dt><dd>${c.f.walk.toFixed(1)} lb${w.open ? '' : ` <small>limit ${w.lb}</small>`}</dd></div></dl>
+      <dl><div><dt>Date</dt><dd>${P.date(c.w)}</dd></div><div><dt>Money</dt><dd class="${c.money < 0 ? 'neg' : ''}">${P.money(c.money)}</dd></div><div><dt>Weight</dt><dd>${U.fine(c.f.walk)}${w.open ? '' : ` <small>limit ${U.num(w.lb)}</small>`}</dd></div></dl>
       <div class="advance">${c.over ? '' : c.due ? '<button class="primary" data-act="night" type="button">Go to the arena</button>' : `<button class="primary" data-act="week" type="button">Live this week</button><button data-act="skip" type="button">${c.fight ? 'Skip to the fight' : c.entered ? 'Skip to the tournament' : 'Skip to the next news'}</button>`}</div></header>
       <nav class="tabs" aria-label="Career">${TABS.map(([k, l]) => `<button type="button" data-act="tab" data-v="${k}" ${V.tab === k ? 'aria-current="page"' : ''}>${l}${k === 'fights' && !c.fight && !c.over && c.offers.length ? ` <span>${c.offers.length}</span>` : ''}</button>`).join('')}</nav>
-      <div id="tab">${PAGES[V.tab]()}</div><footer class="foot"><button type="button" data-act="home">Main menu</button><span>${Store.failed ? 'Saving does not work in this browser.' : 'Saved automatically.'}</span></footer>`;
+      <div id="tab">${PAGES[V.tab]()}</div><footer class="foot"><button type="button" data-act="home">Main menu</button><span>${Store.failed ? 'Saving does not work in this browser.' : 'Saved automatically.'}</span>${U.control(render)}</footer>`;
     P.paint(el(), c.world); root.scrollTo(0, keep);
     const nav = $('.tabs [aria-current]'); if (nav && nav.parentElement.scrollWidth > nav.parentElement.clientWidth) nav.parentElement.scrollLeft = nav.offsetLeft - 60;
     el().onclick = click; el().onchange = change; el().oninput = input;
@@ -107,7 +107,7 @@
   /* ---- this week ---- */
   function poster() {
     const { c } = V, w = c.world;
-    if (c.over) return `<section class="card poster"><h2>${esc(c.over.text)}</h2><p>${esc(c.over.why)} Career score ${c.over.score}.</p>${place()}</section>`;
+    if (c.over) return `<section class="card poster"><h2>${esc(c.over.text)}</h2><p>${esc(c.over.why)}</p>${place()}</section>`;
     if (c.cup) { const m = c.cupFoe(); return card(m, `${esc(c.cup.name)}`, `${c.cupStage()}, three rounds`, []); }
     if (c.fight) { const f = c.fight; return card(w.get(f.o), f.keys.length ? esc(c.beltText(f.keys)) : f.kind, `${f.rounds} rounds at ${P.hall(c.venue(f), f.city)}, ${P.weeks(f.w - c.w)}${f.purse ? `. Purse ${P.money(f.purse)}` : ''}`, f.keys, true); }
     const next = c.entered; if (next) return `<section class="card poster"><h2>${esc(next.name)}</h2><p>Starts ${P.weeks(next.w - c.w)}. Make sure you can make the weight.</p>${weightLine()}<button type="button" data-act="tab" data-v="fights">See the calendar</button></section>`;
@@ -117,20 +117,29 @@
   }
   function weightLine() {
     const { c } = V, s = c.scale(), risk = c.missRisk(); if (!s.limit) return '';
-    const over = c.f.walk - s.limit; if (over <= 0) return `<p class="dim">You are ${Math.abs(over).toFixed(1)} lb under the limit without cutting.</p>`;
-    return `<p class="${risk > 0.05 || s.drain > 0.5 ? 'warn' : 'dim'}">You would have to sweat off ${over.toFixed(1)} lb at the end${s.drain > 0.7 ? ', which would leave you badly drained' : s.drain > 0.15 ? ', which would cost you some stamina' : ', which is no problem'}.${risk > 0.05 ? ` Chance of missing the weight: ${Math.round(risk * 100)}%.` : ''}</p>`;
+    const over = c.f.walk - s.limit; if (over <= 0) return `<p class="dim">You are ${U.fine(Math.abs(over))} under the limit without cutting.</p>`;
+    return `<p class="${risk > 0.05 || s.drain > 0.5 ? 'warn' : 'dim'}">You would have to sweat off ${U.fine(over)} at the end${s.drain > 0.7 ? ', which would leave you badly drained' : s.drain > 0.15 ? ', which would cost you some stamina' : ', which is no problem'}.${risk > 0.05 ? ` Chance of missing the weight: ${Math.round(risk * 100)}%.` : ''}</p>`;
   }
   function condition() {
     const { c } = V, s = c.scale();
     return `<section class="card"><h2>Condition</h2>${P.bar('Fitness', c.fit, { good: c.fit > 68 })}${P.bar('Tiredness', c.tired, { good: c.tired < 50 })}${P.bar('Sharpness', c.sharp, { good: c.sharp > 45 })}${P.bar('Body fat', c.fat, { max: 30, good: c.fat < c.fatBest + 4 && c.fat > 6.5, text: `${c.fat.toFixed(1)}%` })}
-      <p class="dim">In the ring you would weigh about ${Math.round(s.fight)} lb. ${WEIGHTS[c.rec.div].open ? '' : `Most men in the division come back to ${Math.round(s.limit * (c.pro ? 1.07 : 1.035))} lb.`}</p>
+      <p class="dim">In the ring you would weigh about ${U.wt(s.fight)}. ${WEIGHTS[c.rec.div].open ? '' : `Most men in the division come back to ${U.wt(s.limit * (c.pro ? 1.07 : 1.035))}.`}</p>
       ${c.injuries.length ? `<ul class="hurt">${c.injuries.map((i) => `<li>${esc(i.label)} <span>${Math.ceil(i.weeks)} week${Math.ceil(i.weeks) > 1 ? 's' : ''}</span></li>`).join('')}</ul>` : ''}</section>`;
   }
+  const PHASE_HELP = {
+    base: 'For the months without a fight signed. Work on your skills and your weak spots.',
+    camp: 'Starts by itself nine weeks before a fight. More running and sparring, so you arrive fit and sharp.',
+    taper: 'Starts by itself in the last week. Rest, so the tiredness is gone when the bell rings.',
+  };
+  const gymHelp = () => `${P.help('How training works')}<ul>
+    <li>You have up to 14 sessions a week, and up to 5 of one kind.</li><li>The first session of a kind teaches the most. Each extra one adds less, so a mix beats doing one thing all week.</li>
+    <li>You improve towards the limit of your talent. The closer you get, the slower it goes, and young fighters learn fastest.</li><li>A better trainer, better sparring partners and enough food make every session count for more. See Team and Food.</li>
+    <li>Heart, chin and cut resistance mostly come with time.</li><li>Not sure? Press "Use the trainer's plan" under the list.</li></ul></details>`;
   const PAGES = {
     week() {
       const { c } = V, wk = c.lastWeek, best = wk ? Object.entries(wk.gains).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 5) : [];
       const news = [...c.log.map(([w, t, k]) => [w, t, k, 0]), ...c.world.news.map(([w, t, k, id]) => [w, t, k, id])].sort((a, b) => b[0] - a[0] || (a[3] ? 1 : -1)).slice(0, 16);
-      return `<div class="cols">${poster()}<div>${condition()}${wk ? `<section class="card"><h2>Last week</h2><p>${wk.sessions} sessions. Weight ${wk.lb >= 0 ? 'up' : 'down'} ${Math.abs(wk.lb).toFixed(1)} lb. Money ${wk.money >= 0 ? 'up' : 'down'} ${P.money(Math.abs(wk.money))}.</p>
+      return `<div class="cols">${poster()}<div>${condition()}${wk ? `<section class="card"><h2>Last week</h2><p>${wk.sessions} sessions. Weight ${wk.lb >= 0 ? 'up' : 'down'} ${U.fine(Math.abs(wk.lb))}. Money ${wk.money >= 0 ? 'up' : 'down'} ${P.money(Math.abs(wk.money))}.</p>
         <ul class="gains">${best.map(([k, g]) => `<li><span>${P.LABEL[k]}</span><b class="${g < 0 ? 'neg' : ''}">${g > 0 ? '+' : ''}${g.toFixed(2)}</b></li>`).join('')}</ul>${wk.notes.map((n) => `<p class="warn">${esc(n)}</p>`).join('')}</section>` : `<section class="card"><h2>First day</h2><p>Set your training and food, pick a club fight, then live the week. Win three amateur fights and the national championships are open to you. At 18 you may turn professional.</p></section>`}</div>
         <section class="card wide"><h2>News</h2><ul class="news">${news.map(([w, t, k, id]) => `<li class="${k}"><time>${P.date(w, true)}</time><span>${esc(t)}</span>${id && c.world.get(id) ? `<button class="link" data-act="who" data-id="${id}" type="button">Profile</button>` : ''}</li>`).join('')}</ul></section></div>`;
     },
@@ -152,11 +161,14 @@
 
     /* ---- training ---- */
     gym() {
-      const { c } = V, plan = c.plans[V.phase], l = c.load(plan), D = Career.DRILLS, settle = clamp((l.load * 3.2 - 14 - c.f.attr.recovery * 0.03 - c.tier('physio')[2] * 3) / 0.22, 0, 100), now = c.phase === V.phase;
-      return `<div class="cols"><section class="card"><h2>Weekly plan</h2><p class="dim">The right plan switches on by itself: fight camp nine weeks out, fight week at the end.${now ? ' You are on this one now.' : ''}</p>${P.seg('phase', Object.entries(PHASES), V.phase)}
-        <ul class="drills">${Object.entries(D).map(([k, d]) => `<li><div><b>${d.name}</b><span>${d.hint}</span></div><div class="step"><button type="button" data-act="less" data-v="${k}" aria-label="Less ${d.name}" ${plan[k] ? '' : 'disabled'}>-</button><output>${plan[k]}</output><button type="button" data-act="more" data-v="${k}" aria-label="More ${d.name}" ${plan[k] > 4 || l.n > 13 ? 'disabled' : ''}>+</button></div></li>`).join('')}</ul>
-        ${P.bar('Sessions', l.n, { max: 14 })}${P.bar('Tiredness if you keep this up', settle, { good: settle < 60 })}<p class="${settle > 75 ? 'warn' : 'dim'}">${settle > 75 ? 'Too much. You would be exhausted, learn little and get hurt.' : settle > 55 ? 'Hard. Fine for a camp, as long as fight week is light.' : settle < 12 ? 'Very light. You will freshen up but lose fitness.' : 'A plan you can live with for months.'}</p><button type="button" data-act="coachplan">Use the trainer's plan</button></section>
-        <section class="card"><h2>Attributes</h2>${attrs(c.f, c.lastWeek)}<p class="dim">${talent()}</p></section></div>`;
+      const { c } = V, plan = c.plans[V.phase], l = c.load(plan), D = Career.DRILLS, settle = clamp((l.load * 3.2 - 14 - c.f.attr.recovery * 0.03 - c.tier('physio')[2] * 3) / 0.22, 0, 100), now = c.phase === V.phase,
+        fitTo = clamp(26 + l.load * 3.4 + l.cardio * 3.6, 0, 100), sharpTo = clamp((plan.spar * 7 + plan.pads * 2 - 2) / 0.16, 0, 100);
+      return `<div class="cols"><section class="card"><h2>Weekly plan</h2><p>Use + and - to choose how often you do each session. Then live the week: that is when you train.</p>${gymHelp()}${P.seg('phase', Object.entries(PHASES), V.phase)}<p class="dim"><b>${now ? 'You are on this plan now.' : `You are on "${PHASES[c.phase]}" now.`}</b> ${PHASE_HELP[V.phase]}</p>
+        <ul class="drills">${Object.entries(D).map(([k, d]) => `<li><div>${P.drill(d, d.gain, k === 'spar' ? 'Wears you down and can injure you' : '')}</div><div class="step"><button type="button" data-act="less" data-v="${k}" aria-label="Less ${d.name}" ${plan[k] ? '' : 'disabled'}>-</button><output>${plan[k]}</output><button type="button" data-act="more" data-v="${k}" aria-label="More ${d.name}" ${plan[k] > 4 || l.n > 13 ? 'disabled' : ''}>+</button></div></li>`).join('')}</ul>
+        ${P.bar('Sessions', l.n, { max: 14, text: `${l.n} of 14` })}<p class="${settle > 75 ? 'warn' : 'dim'}">${settle > 75 ? 'Too much. You would be exhausted, learn little and get hurt.' : settle > 55 ? 'Hard. Fine for a camp, as long as fight week is light.' : settle < 12 ? 'Very light. You will freshen up but lose fitness.' : 'A plan you can live with for months.'}</p><button type="button" data-act="coachplan">Use the trainer's plan</button></section>
+        <div><section class="card"><h2>What this plan does</h2>${P.builds(plan, (k) => D[k].gain)}<p class="dim">The bar is today. The mark is where you end up if you keep this plan for a couple of months.</p>
+        ${P.trend('Fitness', c.fit, fitTo, c.fit > 68, 'Decides how fresh you are in the late rounds. Above 72 it helps you, below it costs you.')}${P.trend('Tiredness', c.tired, settle, c.tired < 50, 'Above 45 you learn less. Above 55 injuries become more likely. Go into a fight as low as you can.')}${P.trend('Sharpness', c.sharp, sharpTo, c.sharp > 45, 'Timing. Comes from sparring, pads and real fights, and fades without them.')}${c.injuries.length ? '<p class="warn">You are injured, so training counts for less until you heal.</p>' : ''}</section>
+        <section class="card"><h2>Attributes</h2>${attrs(c.f, c.lastWeek)}<p class="dim"><s class="up">+</s> grew last week, <s class="down">-</s> slipped.</p>${P.meaning()}<p class="dim">${talent()}</p></section></div></div>`;
     },
 
     /* ---- food ---- */
@@ -165,10 +177,10 @@
       const F = Career.FOOD, quick = [['Lose quickly', -750], ['Lose', -350], ['Hold', 0], ['Build', 250]];
       return `<div class="cols"><section class="card"><h2>What you eat</h2><label>Calories a day: <output id="kcal">${c.diet.kcal.toLocaleString('en-US')}</output><input type="range" min="1400" max="5600" step="10" value="${c.diet.kcal}" data-f="kcal"></label>
         <p class="dim">With this training you burn about ${Math.round(m / 10) * 10} a day.</p><div class="acts">${quick.map(([l, k]) => `<button type="button" data-act="kcal" data-v="${k}">${l}</button>`).join('')}</div>
-        <label>Protein: <output id="prot">${c.diet.protein.toFixed(2)}</output> g per lb of body weight<input type="range" min="0.4" max="1.2" step="0.05" value="${c.diet.protein}" data-f="protein"></label>
+        <label>Protein: <output id="prot">${prot()}</output> g per ${U.metric ? 'kg' : 'lb'} of body weight<input type="range" min="0.4" max="1.2" step="0.05" value="${c.diet.protein}" data-f="protein"></label>
         <h3>Carbohydrates</h3>${P.seg('carbs', Object.entries(Career.CARBS), c.diet.carbs)}<p class="dim">High fuels training and holds water. Low drops a little water weight, but sessions suffer.</p>
         <h3>Food</h3><div class="choices">${Object.entries(F).map(([k, [l, cost]]) => `<button type="button" data-act="foodq" data-v="${k}" aria-pressed="${c.diet.food === k}"><b>${l}</b>${P.money(cost)} a week</button>`).join('')}</div></section>
-        <div><section class="card" id="forecast">${forecast()}</section><section class="card"><h2>Weight class</h2><p>You box at ${w.name.toLowerCase()}${w.open ? ', where there is no limit' : `, limit ${w.lb} lb`}. Moving costs you most of your ranking and any belts.</p><div class="acts">${[-1, 1].map((s) => { const d = WEIGHTS[c.rec.div + s]; return d && !(s > 0 && d.open && c.f.walk < 195) ? `<button type="button" data-act="move" data-v="${s}" ${c.fight || c.cup || c.over ? 'disabled' : ''}>${s < 0 ? 'Down' : 'Up'} to ${d.name.toLowerCase()}, ${d.open ? 'no limit' : `${d.lb} lb`}</button>` : ''; }).join('')}</div>${c.fight ? '<p class="dim">Not while you have a fight signed.</p>' : ''}</section></div></div>`;
+        <div><section class="card" id="forecast">${forecast()}</section><section class="card"><h2>Weight class</h2><p>You box at ${w.name.toLowerCase()}${w.open ? ', where there is no limit' : `, limit ${U.wt(w.lb)}`}. Moving costs you most of your ranking and any belts.</p><div class="acts">${[-1, 1].map((s) => { const d = WEIGHTS[c.rec.div + s]; return d && !(s > 0 && d.open && c.f.walk < 195) ? `<button type="button" data-act="move" data-v="${s}" ${c.fight || c.cup || c.over ? 'disabled' : ''}>${s < 0 ? 'Down' : 'Up'} to ${d.name.toLowerCase()}, ${d.open ? 'no limit' : U.wt(d.lb)}</button>` : ''; }).join('')}</div>${c.fight ? '<p class="dim">Not while you have a fight signed.</p>' : ''}</section></div></div>`;
     },
 
     team() {
@@ -185,20 +197,23 @@
     },
 
     world() {
-      const { c } = V, w = c.world, H = V.hist, tabs = P.seg('hist', [['champs', 'Champions'], ['line', 'Title history'], ['greats', 'All-time greats'], ['games', 'Amateur champions'], ['tapes', 'Watch title fights']], H.what);
+      const { c } = V, w = c.world, H = V.hist, tabs = P.seg('hist', [['champs', 'Champions'], ['line', 'Title history'], ['games', 'Amateur champions'], ['tapes', 'Watch title fights']], H.what);
       const divs = `<label>Division<select data-f="histdiv">${WEIGHTS.map((x, i) => `<option value="${i}"${i === H.d ? ' selected' : ''}>${x.name}</option>`).join('')}</select></label>`;
       let body = '';
       if (H.what === 'champs') body = `<div class="scroll"><table class="list champs"><thead><tr><th>Division</th>${WORLD.map((k) => `<th>${P.belt(k)}</th>`).join('')}</tr></thead><tbody>${[...WEIGHTS.keys()].reverse().map((d) => `<tr><th>${WEIGHTS[d].name}</th>${WORLD.map((k) => { const b = w.belts[d][k]; return `<td>${b && b.champ ? P.who(w.get(b.champ)) : '<span class="dim">Vacant</span>'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div><h3>Records</h3><ul class="plain">${Object.entries(w.records).map(([k, r]) => `<li><b>${k}:</b> ${w.get(r.id) ? P.who(r) : esc(r.name)}, ${esc(r.text)} (${r.year}). </li>`).join('')}</ul>`;
       if (H.what === 'line') { const b = w.belts[H.d][H.key], rows = b ? [...(b.champ ? [[b.name, b.champ, b.nat, b.since, null, b.defs, 'champion now']] : []), ...[...b.log].reverse()] : []; body = `<div class="filters">${divs}<label>Belt<select data-f="histkey">${Object.keys(BELTS).map((k) => `<option value="${k}"${k === H.key ? ' selected' : ''}>${BELTS[k].name}</option>`).join('')}</select></label></div><p class="dim">${rows.length} reigns${BELTS[H.key].tier === 'world' ? ` since ${BELTS[H.key].from}` : ', the latest ones'}.</p><div class="scroll"><table class="list"><thead><tr><th>From</th><th>To</th><th>Champion</th><th>Country</th><th>Defences</th><th>How it ended</th></tr></thead><tbody>${rows.map(([n, id, nat, a, z, df, how]) => `<tr><td>${P.date(a, true)}</td><td>${z === null ? '' : P.date(z, true)}</td><td>${w.get(id) ? P.who({ id, name: n }) : esc(n)}</td><td>${BX.NATIONS[nat] ? BX.NATIONS[nat].code : ''}</td><td>${df}</td><td>${esc(how)}</td></tr>`).join('')}</tbody></table></div>`; }
-      if (H.what === 'greats') body = `<p class="dim">Every world champion, by title wins, defences and divisions.</p><div class="scroll"><table class="list"><thead><tr><th>#</th><th>Name</th><th>Record</th><th>Years</th><th>Titles won</th><th>Defences</th><th>Divisions</th></tr></thead><tbody>${greats().slice(0, 60).map((m, i) => `<tr class="${m.id === c.id ? 'you' : ''}"><td>${i + 1}</td><td>${P.who(m)}</td><td>${m.W}-${m.L}-${m.D}</td><td>${World.START + Math.floor(m.pro / 52)} to ${m.st === 'ret' ? World.START + Math.floor(m.ret / 52) : 'now'}</td><td>${m.reigns}</td><td>${m.defs}</td><td>${(m.divs || []).map((d) => WEIGHTS[d].name).join(', ')}</td></tr>`).join('')}</tbody></table></div>`;
       if (H.what === 'games') body = `<div class="filters">${divs}</div><div class="scroll"><table class="list"><thead><tr><th>Year</th><th>Event</th><th>Gold</th><th>Country</th></tr></thead><tbody>${w.games.filter((g) => g[2] === H.d).reverse().slice(0, 80).map(([y, e, , n, nat, id]) => `<tr class="${id === c.id ? 'you' : ''}"><td>${y}</td><td>${esc(e)}</td><td>${w.get(id) ? P.who({ id, name: n }) : esc(n)}</td><td>${BX.NATIONS[nat].code}</td></tr>`).join('')}</tbody></table></div>`;
       if (H.what === 'tapes') body = w.tapes.length ? `<p class="dim">The latest world title fights. Results are hidden here.</p><ul class="calendar">${w.tapes.map((t, i) => `<li><div><b>${esc(t.names[0])} v ${esc(t.names[1])}</b><span>${esc(t.title)}, ${P.date(t.w, true)}</span></div><button type="button" data-act="tape" data-i="${i}">Watch</button></li>`).join('')}</ul>` : '<p class="dim">Live a week or two and the latest world title fights appear here.</p>';
       return `<section class="card">${tabs}${body}</section>`;
     },
 
+    hall() {
+      const { c } = V, w = c.world;
+      return `<div class="cols">${P.hall({ hall: BX.Hall.ofBoxing(w), me: c.rec, mine: fame(c.rec), V: BX.Hall.BOXING, over: c.over, link: P.who, rec: (m) => `${m.W}-${m.L}-${m.D}, ${m.K} KO`, year: (t) => World.START + Math.floor(t / 52), belts: (m) => m.reigns, what: 'boxers have gone in', since: World.START })}</div>`;
+    },
     me() {
       const { c } = V, r = c.rec, t = c.track;
-      return `<div class="cols"><section class="card"><h2>Record</h2>${P.medals(r)}${P.fights(r, 120)}</section><div><section class="card"><h2>${esc(c.f.name)}</h2><p>"${esc(c.f.nick)}". ${esc(c.f.style)}, ${c.f.stance.toLowerCase()}, ${c.f.height} cm, reach ${c.f.reach} cm. ${P.nation(r)}.</p><p>Amateur ${r.aW}-${r.aL}. Professional ${r.W}-${r.L}-${r.D}, ${r.K} by stoppage. Earned ${P.money(c.earned)}.</p>${c.promoter ? `<p>Promoted by ${esc(c.promoter)}.</p>` : ''}
+      return `<div class="cols"><section class="card"><h2>Record</h2>${P.medals(r)}${P.fights(r, 120)}</section><div><section class="card"><h2>${esc(c.f.name)}</h2><p>"${esc(c.f.nick)}". ${esc(c.f.style)}, ${c.f.stance.toLowerCase()}, ${U.height(c.f.height)}, reach ${U.reach(c.f.reach)}. ${P.nation(r)}.</p><p>Amateur ${r.aW}-${r.aL}. Professional ${r.W}-${r.L}-${r.D}, ${r.K} by stoppage. Earned ${P.money(c.earned)}.</p>${c.promoter ? `<p>Promoted by ${esc(c.promoter)}.</p>` : ''}
         ${P.bar('Fame', c.fame)}${P.bar('Wear and tear', c.f.wear, { max: 260, good: c.f.wear < 130 })}<p class="dim">Hard fights and hard sparring add up. Too much wear ends a career early.</p></section>
         <section class="card"><h2>Overall by age</h2>${P.chart([{ pts: t.map((x) => [x[0], x[1]]) }], { label: 'Overall rating by age', x: t.length > 1 ? [[t[0][0], `${Math.floor((t[0][0] - r.born) / 52)}`], [t[t.length - 1][0], `${Math.floor(c.age)}`]] : [] })}</section>
         <section class="card"><h2>Attributes</h2>${attrs(c.f)}</section>
@@ -206,9 +221,8 @@
     },
   };
 
-  const points = (m) => m.reigns * 2 + m.defs + ((m.divs || []).length - 1) * 5;
-  const greats = () => [...V.c.world.men.values()].filter((m) => m.reigns).sort((a, b) => points(b) - points(a));
-  function place() { const l = greats(), i = l.indexOf(V.c.rec); return i >= 0 ? `<p>Number ${i + 1} of ${l.length} world champions in history.</p>` : `<p>${V.c.rec.pro ? 'He never won a world title.' : 'He never boxed for money.'}</p>`; }
+  const fame = (m) => BX.Hall.boxing(V.c.world, m);
+  function place() { const p = fame(V.c.rec).points, l = BX.Hall.ofBoxing(V.c.world).in, i = l.findIndex(([m]) => m === V.c.rec); return `<p>${i >= 0 ? `In the Hall of Fame with ${p} points, number ${i + 1} of ${l.length}.` : V.c.rec.pro ? `${p} Hall of Fame points. It takes ${BX.Hall.MIN} to get in.` : 'He never boxed for money.'}</p>`; }
   const talent = () => { const p = V.c.f.potential; return `Your trainer says: "${p > 90 ? 'I have waited thirty years for one like you.' : p > 84 ? 'You can go all the way if you live right.' : p > 78 ? 'You could be a champion on the right night.' : 'You will have to outwork every one of them.'}"`; };
   function attrs(f, wk) { return `<div class="attrs">${Object.entries(BX.GROUPS).map(([g, keys]) => `<div><h3>${g}</h3>${Object.entries(keys).map(([k, l]) => { const d = wk && wk.gains[k]; return P.bar(l, f.attr[k], { text: `${Math.round(f.attr[k])}${d > 0.12 ? ' <s class="up">+</s>' : d < -0.02 ? ' <s class="down">-</s>' : ''}` }); }).join('')}</div>`).join('')}</div><p><b>Overall ${Math.round(overall(f))}</b></p>`; }
 
@@ -216,16 +230,16 @@
   function forecast() {
     const { c } = V, w = WEIGHTS[c.rec.div], d = c.diets(), until = c.fight ? c.fight.w - c.w : c.entered ? c.entered.w - c.w : 10, n = Math.max(2, until), then = c.f.walk + d.lb * until, s = c.scale(then), risk = c.missRisk(then);
     const pts = Array.from({ length: n + 1 }, (_, i) => [i, c.f.walk + d.lb * i]);
-    return `<h2>Forecast</h2><p>${Math.abs(d.lb) < 0.08 ? 'Your weight holds steady.' : `You ${d.lb < 0 ? 'lose' : 'gain'} ${Math.abs(d.lb).toFixed(1)} lb a week: ${Math.abs(d.fat).toFixed(1)} fat ${d.fat < 0 ? 'off' : 'on'}, ${Math.abs(d.lean).toFixed(2)} muscle ${d.lean < 0 ? 'off' : 'on'}.`}</p>
-      ${P.chart([{ pts }], { marks: w.open ? [] : [{ y: w.lb, text: `limit ${w.lb}` }], x: [[0, 'now'], [n, c.fight ? 'fight' : c.entered ? 'tournament' : `${n} weeks`]], label: 'Weight forecast', pad: 2 })}
-      ${s.limit ? `<p class="${risk > 0.05 || s.drain > 0.5 ? 'warn' : ''}">${then <= s.limit ? `At ${then.toFixed(0)} lb you make the limit without cutting. You could carry a little more.` : `From ${then.toFixed(0)} lb you cut ${(s.cut * 100).toFixed(0)}% and are back to ${Math.round(s.fight)} lb by the bell${s.drain > 0.7 ? ', but badly drained' : s.drain > 0.15 ? ', a little drained' : ', still strong'}.`}${risk > 0.05 ? ` Chance of missing the weight: ${Math.round(risk * 100)}%.` : ''}</p><p class="dim">${c.pro ? 'Professionals weigh in the day before, so about 8% over the limit is ideal.' : 'Amateurs weigh in on the day, so stay within about 3% of the limit.'}</p>` : `<p class="dim">No limit here. Too much fat slows you down.</p>`}`;
+    return `<h2>Forecast</h2><p>${Math.abs(d.lb) < 0.08 ? 'Your weight holds steady.' : `You ${d.lb < 0 ? 'lose' : 'gain'} ${U.fine(Math.abs(d.lb))} a week: ${U.fine(Math.abs(d.fat))} fat ${d.fat < 0 ? 'off' : 'on'}, ${U.fine(Math.abs(d.lean))} muscle ${d.lean < 0 ? 'off' : 'on'}.`}</p>
+      ${P.chart([{ pts }], { fmt: U.num, marks: w.open ? [] : [{ y: w.lb, text: `limit ${U.num(w.lb)}` }], x: [[0, 'now'], [n, c.fight ? 'fight' : c.entered ? 'tournament' : `${n} weeks`]], label: 'Weight forecast', pad: 2 })}
+      ${s.limit ? `<p class="${risk > 0.05 || s.drain > 0.5 ? 'warn' : ''}">${then <= s.limit ? `At ${U.wt(then)} you make the limit without cutting. You could carry a little more.` : `From ${U.wt(then)} you cut ${(s.cut * 100).toFixed(0)}% and are back to ${U.wt(s.fight)} by the bell${s.drain > 0.7 ? ', but badly drained' : s.drain > 0.15 ? ', a little drained' : ', still strong'}.`}${risk > 0.05 ? ` Chance of missing the weight: ${Math.round(risk * 100)}%.` : ''}</p><p class="dim">${c.pro ? 'Professionals weigh in the day before, so about 8% over the limit is ideal.' : 'Amateurs weigh in on the day, so stay within about 3% of the limit.'}</p>` : `<p class="dim">No limit here. Too much fat slows you down.</p>`}`;
   }
 
   /* ---- another man's profile ---- */
   function profile(id) {
     const { c } = V, w = c.world, m = w.get(id), dlg = $('#profile'); if (!m) return toast('He has retired and left the record books.'); const f = w.full(m), s = m.you ? null : c.scout(m), i = m.st === 'pro' ? w.place(m) : 0, keys = m.st === 'ret' ? [] : w.beltsOf(m), can = !m.you && !c.over && m.st === c.rec.st && m.div === c.rec.div;
-    dlg.innerHTML = `<button class="close" type="button" data-act="close">Close</button><div class="phead">${P.face(id)}<div><h2>${esc(m.name)}</h2><p>"${esc(f.nick)}", ${P.nation(m)}</p><p>${m.st === 'ret' ? `Retired in ${World.START + Math.floor(m.ret / 52)}` : `${Math.floor(w.age(m))} years old`}, ${WEIGHTS[m.div].name.toLowerCase()}${i ? `, ranked ${i}` : ''}</p><p><b>${P.rec(m.st === 'ret' && m.pro ? { ...m, st: 'pro' } : m)}</b>${m.pro ? `, ${m.aW}-${m.aL} as an amateur` : ''}</p>${keys.length ? `<div>${P.belts(keys)}</div>` : ''}${m.reigns ? `<p>${m.reigns} world titles won, ${m.defs} defences.</p>` : ''}</div></div>
-      <p>${esc(m.style)}: ${esc(BX.STYLES[m.style].desc)} ${f.stance}, ${f.height} cm, reach ${f.reach} cm.</p>${s && m.st !== 'ret' ? `<p><b>${m.div === c.rec.div ? `${s.word}. ` : ''}</b>Best at ${s.strong.map(P.low).join(', ')}. Weakest at ${s.weak.map(P.low).join(', ')}.</p>` : ''}
+    dlg.innerHTML = `<button class="close" type="button" data-act="close">Close</button><div class="phead">${P.face(id)}<div><h2>${esc(m.name)}</h2><p>"${esc(f.nick)}", ${P.nation(m)}</p><p>${m.st === 'ret' ? `Retired in ${World.START + Math.floor(m.ret / 52)}` : `${Math.floor(w.age(m))} years old`}, ${WEIGHTS[m.div].name.toLowerCase()}${i ? `, ranked ${i}` : ''}</p><p><b>${P.rec(m.st === 'ret' && m.pro ? { ...m, st: 'pro' } : m)}</b>${m.pro ? `, ${m.aW}-${m.aL} as an amateur` : ''}</p>${keys.length ? `<div>${P.belts(keys)}</div>` : ''}${m.reigns ? `<p>${m.reigns} world titles won, ${m.defs} defences.</p>` : ''}${m.pro ? P.fameLine(m, fame(m).points) : ''}</div></div>
+      <p>${esc(m.style)}: ${esc(BX.STYLES[m.style].desc)} ${f.stance}, ${U.height(f.height)}, reach ${U.reach(f.reach)}.</p>${s && m.st !== 'ret' ? `<p><b>${m.div === c.rec.div ? `${s.word}. ` : ''}</b>Best at ${s.strong.map(P.low).join(', ')}. Weakest at ${s.weak.map(P.low).join(', ')}.</p>` : ''}
       ${can ? `<button class="primary" type="button" data-act="call" data-id="${id}">Call him out</button><p id="reply" class="warn" role="status"></p>` : ''}${P.medals(m)}${m.hist.length || m.pro ? P.fights(m) : ''}`;
     P.paint(dlg, w); dlg.onclick = (e) => { if (e.target === dlg) return dlg.close(); const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'close') dlg.close(); if (b.dataset.act === 'who') profile(+b.dataset.id); if (b.dataset.act === 'call') { $('#reply').textContent = c.callOut(id); b.disabled = true; save(); } };
     if (!dlg.open) { dlg.showModal(); dlg.addEventListener('close', () => V.c && !$('#career').hidden && render(), { once: true }); } dlg.scrollTop = 0;
@@ -248,7 +262,7 @@
   /* Weigh-in and the way to the ring. */
   function night() {
     const { c } = V, card = c.card(), foe = c.cup ? c.cupFoe() : c.world.get(c.fight.o), same = !c.pro, a = BX.Fighter.scales(card.a, same), b = BX.Fighter.scales(card.b, same), x = c.condition(), keys = c.cup ? [] : c.fight.keys, name = c.cup ? c.cup.name : keys.length ? c.beltText(keys) : c.fight.kind;
-    const rows = [['Record', P.rec(c.rec), P.rec(foe)], ['Age', Math.floor(c.age), Math.floor(c.world.age(foe))], ['Height', `${card.a.height} cm`, `${card.b.height} cm`], ['Reach', `${card.a.reach} cm`, `${card.b.reach} cm`], ['Weigh-in', `${a.weighIn.toFixed(1)} lb`, `${b.weighIn.toFixed(1)} lb`], ['In the ring', `${Math.round(a.fight)} lb`, `${Math.round(b.fight)} lb`], ['Style', esc(card.a.style), esc(card.b.style)]];
+    const rows = [['Record', P.rec(c.rec), P.rec(foe)], ['Age', Math.floor(c.age), Math.floor(c.world.age(foe))], ['Height', U.height(card.a.height), U.height(card.b.height)], ['Reach', U.reach(card.a.reach), U.reach(card.b.reach)], ['Weigh-in', U.fine(a.weighIn), U.fine(b.weighIn)], ['In the ring', U.wt(a.fight), U.wt(b.fight)], ['Style', esc(card.a.style), esc(card.b.style)]];
     const say = []; if (!c.cup && c.fight.miss) say.push(`You missed the weight. ${c.pro ? 'A quarter of your purse is gone' : 'The bout goes on as an exhibition weight'}${keys.length ? ', and you cannot win the title tonight' : ''}.`);
     if (a.drain > 0.5) say.push('The weight cut has taken a lot out of you.'); if (c.tired > 50) say.push('You go in tired.'); if (c.fit < 60) say.push('Your fitness is not where it should be.'); if (c.injuries.length) say.push(`You are carrying an injury: ${c.injuries.map((i) => i.label.toLowerCase()).join(', ')}.`); if (c.cup && c.cup.trauma > 25) say.push('You are still sore from your last bout.'); if (!say.length) say.push(x.stamina > 1 ? 'You are in the shape of your life.' : 'You are ready.');
     el().innerHTML = `<section class="night"><p>${c.cup ? `${c.cupStage()}, ` : `${c.fight.rounds} rounds, `}${P.hall(c.venue(), c.cup ? c.venue().city : c.fight.city)}, ${c.venue().p.toLocaleString('en-US')} people in</p><h1>${esc(name)}</h1>${keys.length ? `<div class="stake">${keys.map((k) => P.belt(k, true)).join('')}</div>` : ''}
@@ -286,9 +300,10 @@
     if (!A[act]) return; if (A[act]() === true) return; save(); render();
     const again = [...el().querySelectorAll(`[data-act="${act}"]`)].find((x) => x.dataset.v === v && x.dataset.i === i && x.dataset.k === k); if (again && !again.disabled) again.focus({ preventScroll: true });
   }
+  const prot = () => (V.c.diet.protein * (U.metric ? 2.2046 : 1)).toFixed(2);
   function input(e) {
     const { f } = e.target.dataset, { c } = V; if (f !== 'kcal' && f !== 'protein') return;
-    c.diet[f] = +e.target.value; $('#kcal').textContent = c.diet.kcal.toLocaleString('en-US'); $('#prot').textContent = c.diet.protein.toFixed(2); $('#forecast').innerHTML = forecast(); save();
+    c.diet[f] = +e.target.value; $('#kcal').textContent = c.diet.kcal.toLocaleString('en-US'); $('#prot').textContent = prot(); $('#forecast').innerHTML = forecast(); save();
   }
   function change(e) { const { f } = e.target.dataset, v = e.target.value; if (f === 'rankdiv') V.rank.d = +v; else if (f === 'histdiv') V.hist.d = +v; else if (f === 'histkey') V.hist.key = v; else return; render(); }
 

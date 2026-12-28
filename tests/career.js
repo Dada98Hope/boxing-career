@@ -1,6 +1,6 @@
 /* node tests/career.js [careers] -- robots play whole careers, checking the books as they go */
 const assert = require('assert'), { Worker, isMainThread, parentPort } = require('worker_threads');
-for (const f of ['core/rng', 'core/looks', 'core/people', 'core/styles', 'core/fighter', 'core/rules', 'core/injuries', 'core/scoring', 'core/engine', 'career/nations', 'career/world', 'career/career']) require(`../js/${f}.js`);
+for (const f of ['core/rng', 'core/looks', 'core/people', 'core/styles', 'core/fighter', 'core/rules', 'core/injuries', 'core/scoring', 'core/engine', 'career/nations', 'career/hall', 'career/world', 'career/career']) require(`../js/${f}.js`);
 const BX = globalThis.BX, { World, Career } = BX, OVR = BX.Fighter.overall;
 
 function play({ seed, talent, kind, weight }) {
