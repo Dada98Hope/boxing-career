@@ -83,7 +83,7 @@
   const fameNow = () => { const { c } = S, p = points(c.rec).points, l = BX.Hall.ofBare(c).in, i = l.findIndex(([m]) => m === c.rec); return `<p>${i >= 0 ? `In the Hall of Fame with <b>${p}</b> points, number ${i + 1} of ${l.length}.` : `<b>${p}</b> Hall of Fame points. It takes ${BX.Hall.MIN} to get in.`}</p>`; };
   const year = (w) => Bare.START + Math.floor(w / Bare.YEAR);
   function hall() {
-    const { c } = S; return P.hall({ hall: BX.Hall.ofBare(c), me: c.rec, mine: points(c.rec), V: BX.Hall.BARE, over: c.over, link: who, rec, year, belts: (m) => { const w = (m.t && m.t.w) || {}, low = Object.entries(w).reduce((s, [o, n]) => s + (+o === TOP ? 0 : n), 0); return [w[TOP] ? `${w[TOP]} BKC` : '', low ? `${low} lower` : ''].filter(Boolean).join(', '); }, what: 'bare-knuckle men have gone in', since: Bare.START - Bare.PAST });
+    const { c } = S; return P.famePage({ hall: BX.Hall.ofBare(c), me: c.rec, mine: points(c.rec), V: BX.Hall.BARE, over: c.over, link: who, rec, year, belts: (m) => { const w = (m.t && m.t.w) || {}, low = Object.entries(w).reduce((s, [o, n]) => s + (+o === TOP ? 0 : n), 0); return [w[TOP] ? `${w[TOP]} BKC` : '', low ? `${low} lower` : ''].filter(Boolean).join(', '); }, what: 'bare-knuckle men have gone in', since: Bare.START - Bare.PAST });
   }
   /* Who held the belt of this organisation, back to the beginning. */
   function lineage(o) {
