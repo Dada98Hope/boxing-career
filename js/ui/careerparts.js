@@ -53,7 +53,7 @@
     meaning: () => `${P.help('What each attribute does')}<dl>${Object.entries(MEANS).map(([k, t]) => `<div><dt>${LABEL[k]}</dt><dd>${t}</dd></div>`).join('')}</dl></details>`,
     /* ---- the hall of fame, the same page for both sports ----
        hall: { in, out } from BX.Hall; me: his own record; mine: his points; V: what each thing is worth. */
-    hall({ hall, me, mine, V, over, link, rec, year, belts, what, since }) {
+    famePage({ hall, me, mine, V, over, link, rec, year, belts, what, since }) {
       const MIN = BX.Hall.MIN, at = hall.in.findIndex(([m]) => m === me), beaten = hall.in.filter(([, p]) => p >= mine.points).length, list = hall.in.slice(0, 100), num = (n) => (Math.abs(n) >= 10 || Number.isInteger(n) ? Math.round(n) : n.toFixed(1));
       const row = ([m, p], i) => `<tr class="${m === me ? 'you' : ''}"><td>${i + 1}</td><td>${m === me ? esc(m.name) : link(m)}</td><td>${rec(m)}</td><td>${year(m.ret)}</td><td>${belts(m)}</td><td><b>${p}</b></td></tr>`;
       return `<section class="card"><h2>${over ? (at >= 0 ? 'You are in the Hall of Fame' : 'The hall stayed closed') : 'Your place in history'}</h2>${P.bar('Points', mine.points, { max: MIN, good: mine.points >= MIN, text: `${mine.points} of ${MIN}` })}

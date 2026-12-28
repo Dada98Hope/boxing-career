@@ -222,7 +222,7 @@
 
     hall() {
       const { c } = V, w = c.world;
-      return `<div class="cols">${P.hall({ hall: BX.Hall.ofBoxing(w), me: c.rec, mine: fame(c.rec), V: BX.Hall.BOXING, over: c.over, link: P.who, rec: (m) => `${m.W}-${m.L}-${m.D}, ${m.K} KO`, year: (t) => World.START + Math.floor(t / 52), belts: (m) => m.reigns, what: 'boxers have gone in', since: World.START })}</div>`;
+      return `<div class="cols">${P.famePage({ hall: BX.Hall.ofBoxing(w), me: c.rec, mine: fame(c.rec), V: BX.Hall.BOXING, over: c.over, link: P.who, rec: (m) => `${m.W}-${m.L}-${m.D}, ${m.K} KO`, year: (t) => World.START + Math.floor(t / 52), belts: (m) => m.reigns, what: 'boxers have gone in', since: World.START })}</div>`;
     },
     me() {
       const { c } = V, r = c.rec, t = c.track;
