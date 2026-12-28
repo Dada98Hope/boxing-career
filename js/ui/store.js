@@ -9,7 +9,7 @@
     failed: false,
     load: (k) => run('readonly', (s) => s.get(k)),
     save: (k, v) => run('readwrite', (s) => s.put(v, k)),
-    remove: (k) => run('readwrite', (s) => s.delete(k)),
+    remove: (k) => { clearTimeout(timer); return run('readwrite', (s) => s.delete(k)); },
     /* Save soon, but not after every click. */
     soon(career, ms = 900) { clearTimeout(timer); timer = setTimeout(() => Store.now(career), ms); },
     async now(career) {

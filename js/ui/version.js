@@ -2,6 +2,7 @@
 (function (root) {
   const BX = (root.BX = root.BX || {}), { $, esc } = BX, KEY = 'boxing-career-seen';
   const CHANGES = [
+    { v: '1.2.1', date: '28 December 2026', list: ['Saved careers can be deleted from the main menu.', 'Reach follows height when you make a fighter, so nobody is 150 cm tall with a 200 cm reach.', 'Fixed: the height in boxing fight offers follows your choice of units.'] },
     { v: '1.2.0', date: '28 December 2026', list: [
       'Metric or American units, everywhere. The switch is on the main menu, in both careers and in Single fight.',
       'Training explained: what every session improves and costs, what your whole plan does, and what each attribute is for.',

@@ -69,7 +69,7 @@
       <p class="desc short">${esc(BX.TEMPERS[f.temper].desc)}</p>
       <div class="facts">
         <label>Stance<select data-k="stance">${['Orthodox', 'Southpaw'].map((s) => `<option${s === f.stance ? ' selected' : ''}>${s}</option>`).join('')}</select></label>
-        ${num('height', `Height (${len})`, 145, 215, 'len')}${num('reach', `Reach (${len})`, 140, 230, 'len')}${num('walk', `Weight (${U.metric ? 'kg' : 'lb'})`, BX.WEIGHTS[f.weight].open ? 200 : Math.round(BX.WEIGHTS[f.weight].lb * 0.94), BX.WEIGHTS[f.weight].open ? 320 : Math.round(BX.WEIGHTS[f.weight].lb * 1.2), 'wt')}${num('age', 'Age', 16, 45)}${num('potential', 'Potential', 1, 99)}${num('cliffAge', 'Age cliff', 26, 42)}
+        ${num('height', `Height (${len})`, 145, 215, 'len')}${num('reach', `Reach (${len})`, ...BX.Fighter.reachRange(f.height), 'len')}${num('walk', `Weight (${U.metric ? 'kg' : 'lb'})`, BX.WEIGHTS[f.weight].open ? 200 : Math.round(BX.WEIGHTS[f.weight].lb * 0.94), BX.WEIGHTS[f.weight].open ? 320 : Math.round(BX.WEIGHTS[f.weight].lb * 1.2), 'wt')}${num('age', 'Age', 16, 45)}${num('potential', 'Potential', 1, 99)}${num('cliffAge', 'Age cliff', 26, 42)}
       </div>
       <p class="scale"></p>
       <div class="arc">${arc(f)}</div>
@@ -86,8 +86,10 @@
     el.querySelectorAll('[data-k]').forEach((inp) => (inp.onchange = () => {
       const k = inp.dataset.k;
       if (k === 'style') { const keep = { name: f.name, nick: f.nick, age: f.age, look: f.look, temper: f.temper, cliffAge: f.cliffAge }; newFighter(i, inp.value, BX.Fighter.overall(f)); Object.assign(state.fighters[i], keep); return render(); }
+      const tall = f.height;
       if (inp.type === 'number') f[k] = BX.clamp(U.read(+inp.value || +inp.min, inp.dataset.kind), +inp.dataset.lo, +inp.dataset.hi);
       else f[k] = k === 'name' ? inp.value.trim() || 'Unknown' : inp.value;
+      if (k === 'height') f.reach = BX.Fighter.fitReach(f.height, f.reach + f.height - tall);
       drawCorner(i); clearOdds();
     }));
   }
@@ -179,7 +181,7 @@
       state.weight = +e.target.value;
       // Same proportions, scaled to the new division.
       const norm = (w) => w.lb * (w.open ? 1 : 1.085);
-      for (const f of state.fighters) { f.weight = state.weight; f.reach += to.reach - from.reach; f.height += to.height - from.height; f.walk = Math.round((f.walk / norm(from)) * norm(to)); }
+      for (const f of state.fighters) { f.weight = state.weight; f.height += to.height - from.height; f.reach = BX.Fighter.fitReach(f.height, f.reach + to.reach - from.reach); f.walk = Math.round((f.walk / norm(from)) * norm(to)); }
       render();
     };
     $('#swap').onclick = () => { state.fighters.reverse(); render(); };

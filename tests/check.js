@@ -92,4 +92,5 @@ console.log(`${names.length} personas checked`);
   const r = new BX.RNG(3), a = BX.Fighter.generate(r, {}), b = BX.Fighter.generate(r, {}); for (const venue of Object.keys(V)) { const x = new BX.Bout({ a, b, rules: { ...BX.Rules.PRESETS.Contender, venue }, seed: 5 }).run(); assert(x.round >= 1); }
   console.log(`${Object.keys(V).length} venues checked`);
 }
+{ const r = new BX.RNG(3), S = Object.keys(BX.STYLES); for (let i = 0; i < 4000; i++) { const f = BX.Fighter.generate(r, { weight: i % 9, style: S[i % S.length], level: 60 }), [lo, hi] = BX.Fighter.reachRange(f.height); assert(f.reach >= lo && f.reach <= hi, 'reach does not fit height'); } }
 console.log('All checks passed');
