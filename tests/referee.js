@@ -1,6 +1,6 @@
 /* How often is the referee in the way? Runs the real camera code with a canvas that draws nothing. */
 const fs = require('fs'), vm = require('vm'), path = require('path');
-const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : /Gradient/.test(String(k)) ? () => ({ addColorStop() {} }) : () => {}), set: (t, k, v) => ((t[k] = v), true) });
+const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'measureText' ? () => ({ width: 6 }) : /Gradient/.test(String(k)) ? () => ({ addColorStop() {} }) : () => {}), set: (t, k, v) => ((t[k] = v), true) });
 const canvas = () => ({ getContext: () => ctx, clientWidth: 800, clientHeight: 588, width: 0, height: 0 });
 globalThis.document = { createElement: canvas };
 for (const f of ['core/rng', 'core/looks', 'core/people', 'core/styles', 'core/fighter', 'core/rules', 'core/injuries', 'core/scoring', 'core/engine', 'ui/paint', 'ui/faceview', 'ui/arena', 'ui/figure', 'ui/fall', 'ui/ringview']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), f);

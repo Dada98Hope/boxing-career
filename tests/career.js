@@ -22,7 +22,7 @@ function play({ seed, talent, kind, weight }) {
       c.accept(s[0][0]);
     }
     const due = c.week(); let guard = 0;
-    while (c.due && guard++ < 6) { const card = c.card(); assert(card.a && card.b && card.b.attr); assert.strictEqual(card.b.weight, card.a.weight, 'opponent from another division'); if (c.fight && c.fight.miss) missed.n++; const r = new BX.Bout(card).run(); if (c.pro) { const x = c.condition(); D.n++; D.exp += BX.logistic((c.rec.lvl - (c.world.get(c.fight.o)).lvl) / 4.5); D.real += r.winner === 0 ? 1 : r.winner === null ? 0.5 : 0; D.st += x.stamina; D.ref += x.reflexes; D.fit += c.fit; D.tir += c.tired; D.shp += c.sharp; D.cut += c.scale().drain; D.wt += c.scale().ratio; D.gap += c.rec.lvl - OVR(card.a); }
+    while (c.due && guard++ < 6) { const card = c.card(), hall = c.venue(); assert(BX.Rules.VENUES[hall.k].kind.includes(c.pro ? 'pro' : 'am') && card.rules.venue === hall.k, 'wrong kind of venue'); (globalThis.halls = globalThis.halls || {})[hall.k] = (globalThis.halls[hall.k] || 0) + 1; assert(card.a && card.b && card.b.attr); assert.strictEqual(card.b.weight, card.a.weight, 'opponent from another division'); if (c.fight && c.fight.miss) missed.n++; const r = new BX.Bout(card).run(); if (c.pro) { const x = c.condition(); D.n++; D.exp += BX.logistic((c.rec.lvl - (c.world.get(c.fight.o)).lvl) / 4.5); D.real += r.winner === 0 ? 1 : r.winner === null ? 0.5 : 0; D.st += x.stamina; D.ref += x.reflexes; D.fit += c.fit; D.tir += c.tired; D.shp += c.sharp; D.cut += c.scale().drain; D.wt += c.scale().ratio; D.gap += c.rec.lvl - OVR(card.a); }
       const out = c.settle(r); fights++; assert(out.foe); }
     assert(!c.due, 'stuck on a fight'); tired.push(c.tired); inj += c.injuries.length > 0; 
     for (const k of BX.KEYS) assert(Number.isFinite(c.f.attr[k])); assert(Number.isFinite(c.money) && Number.isFinite(c.f.walk) && c.fat > 3 && c.fat < 60, `body ${c.f.walk} ${c.fat}`);
@@ -30,6 +30,7 @@ function play({ seed, talent, kind, weight }) {
     if (c.pro && ((c.age > 31 && c.rec.run <= -3) || c.age > 38 || OVR(c.f) < 45 && c.age > 30)) c.retire('Had enough.');
   }
   const r = c.rec;
+  arc.push('| ' + Object.entries(globalThis.halls).sort((a, b) => b[1] - a[1]).map((h) => h.join(' ')).join(', ')); globalThis.halls = {};
   return { seed, talent, kind, div: w.name, arc: arc.join(' '), am: `${r.aW}-${r.aL}`, medals: r.hon.map((h) => h[2][0] + ':' + h[1].replace(/ Championships/, '')).join(', '), rec: `${r.W}-${r.L}-${r.D} (${r.K})`, reigns: r.reigns, defs: r.defs, belts: [...new Set(r.hist.filter((h) => h[6] && h[3] === 'W' && r.pro && h[0] >= r.pro).map((h) => h[6]))].join(' '), earned: c.earned, fame: Math.round(c.fame), score: c.over.score, text: c.over.text, missed: missed.n, end: `${c.over.age.toFixed(0)} wear ${c.f.wear.toFixed(0)} ${c.over.why}`, D: Object.entries(D).map(([k, v]) => `${k} ${(k === 'n' ? v : v / D.n).toFixed(2)}`).join(' '), tired: Math.round(tired.reduce((a, b) => a + b, 0) / tired.length), injWeeks: inj, fights: r.hist.filter((h) => h[0] >= r.pro && h[3] === 'W').map((h) => h[4]).join(' '), sec: (Date.now() - t) / 1000 };
 }
 if (isMainThread) {

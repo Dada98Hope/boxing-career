@@ -15,9 +15,9 @@
       const b = this.bout;
       if (b.phase === 'rest' || b.phase === 'intro') { this.close(); this.buf.length = 0; this.evs = []; return; }
       const frame = {
-        clock: b.clock, round: b.round, t: b.t, phase: b.phase, clinch: !!b.clinch, evs: this.evs,
+        clock: b.clock, round: b.round, t: b.t, phase: b.phase, clinch: b.clinch ? { ...b.clinch } : null, halt: b.halt ? { ...b.halt } : null, evs: this.evs,
         count: b.count ? { ...b.count } : null,
-        f: b.f.map((f) => ({ x: f.x, y: f.y, face: f.face, down: f.down, daze: f.daze, en: f.en, mode: f.mode, hands: f.hands.map((h) => ({ st: h.st, t: h.t, dur: h.dur, p: h.p, body: h.body })) })),
+        f: b.f.map((f) => ({ x: f.x, y: f.y, face: f.face, down: f.down, daze: f.daze, en: f.en, mode: f.mode, act: f.act ? { ...f.act } : null, butt: f.butt ? { ...f.butt } : null, sore: f.sore, gl: f.gl, hands: f.hands.map((h) => ({ st: h.st, t: h.t, dur: h.dur, p: h.p, body: h.body, foul: h.foul, fake: h.fake })) })),
       };
       this.evs = [];
       this.buf.push(frame);
@@ -27,30 +27,34 @@
     }
 
     event(ev) {
-      if (['punch', 'taunt', 'knockdown', 'hurt'].includes(ev.type)) this.evs.push(ev);
+      if (['punch', 'taunt', 'knockdown', 'hurt', 'foul', 'clinch', 'break', 'halt'].includes(ev.type) || ev.kind === 'tooth') this.evs.push(ev);
       const F = this.bout.f, n = (i) => F[i].last;
       let score = 0, label = '';
       if (ev.type === 'punch' && ev.flush) { score = ev.F * 6 + (ev.counter ? 8 : 0); label = `${n(ev.by)}: ${ev.counter ? 'counter ' : ''}${ev.name}${ev.body ? ' to the body' : ''}`; }
       else if (ev.type === 'punch' && ev.res === 'clean') { score = ev.F * 3; label = `${n(ev.by)}: ${ev.name}${ev.body ? ' to the body' : ''}`; }     // so a quiet round has something to show
       else if (ev.type === 'hurt') { score = 48; label = `${n(ev.who)} is hurt`; }
       else if (ev.type === 'knockdown') { score = ev.out ? 150 : 100; label = `${n(ev.by)} ${ev.out ? 'ends it' : `drops ${n(ev.who)}`} with a ${ev.counter ? 'counter ' : ''}${ev.name}${ev.body ? ' to the body' : ''}`; }
-      else if (ev.type === 'injury' && ['cut', 'cutReopen', 'nose', 'jaw', 'eyeShut'].includes(ev.kind)) { score = 34; label = ev.label; }
-      else if (ev.type === 'foul' && ev.call === 'point') { score = 30; label = `Point off ${n(ev.by)} for the ${ev.kind}`; }
+      else if (ev.type === 'injury' && ['cut', 'cutReopen', 'nose', 'jaw', 'eyeShut', 'tooth'].includes(ev.kind)) { score = 34; label = ev.label; }
+      else if (ev.type === 'foul') { score = ev.call === 'point' ? 44 : ev.call === 'warning' ? 30 : 24; label = ev.call === 'point' ? `Point off ${n(ev.by)} for the ${ev.kind}` : ev.call === 'missed' ? `The referee missed this: ${ev.kind} by ${n(ev.by)}` : `${n(ev.by)}: ${ev.kind}`; }
       else if (ev.type === 'result' && ev.result.early && this.bout.count === null) { score = 125; label = 'The finish'; }
       if (score < 3 || !this.buf.length) return;
       if (this.open) {                                     // part of the same passage
         if (score > this.open.score) Object.assign(this.open, { score, label, key: this.open.frames.length, left: Math.max(this.open.left, score >= 100 ? AFTER_KD : AFTER) });
         return;
       }
-      this.open = { frames: this.buf.slice(), key: this.buf.length, score, label, round: this.bout.round, time: this.bout.elapsed, left: score >= 100 ? AFTER_KD : AFTER };
+      this.open = { before: this.wounds(), first: this.buf.length, frames: this.buf.slice(), key: this.buf.length, score, label, round: this.bout.round, time: this.bout.elapsed, left: score >= 100 ? AFTER_KD : AFTER };
+    }
+
+    /* How the men look right now, not how they look at the end. */
+    wounds() {
+      return this.bout.f.map((f) => ({ cuts: f.cuts.map((x) => ({ ...x, shown: null })), swell: { ...f.swell }, breaks: { ...f.breaks }, marks: { ...f.marks }, noseBleed: f.noseBleed, head: f.head, bodyD: f.bodyD, bleed: f.bleed, gore: f.gore }));
     }
 
     close() {
       const c = this.open;
       if (!c) return;
       this.open = null;
-      // How the men looked at that moment, not how they look at the end.
-      c.wounds = this.bout.f.map((f) => ({ cuts: f.cuts.map((x) => ({ ...x, shown: null })), swell: { ...f.swell }, breaks: { ...f.breaks }, marks: { ...f.marks }, noseBleed: f.noseBleed, head: f.head, bodyD: f.bodyD, bleed: f.bleed }));
+      c.wounds = this.wounds();
       c.angle = ((this.clips.length * 0.37 + c.round * 0.21) % 1 - 0.5) * 0.9;
       this.clips.push(c);
       const same = this.clips.filter((x) => x.round === c.round).sort((p, q) => q.score - p.score);

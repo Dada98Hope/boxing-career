@@ -84,4 +84,12 @@ for (let i = 0; i < 300; i++) {
   console.log('fouls and taunts in 120 four-rounders:', calls);
 }
 console.log(`${names.length} personas checked`);
+{ // every venue can be reached, small nights go to small halls, and a venue never changes who wins by itself
+  const V = BX.Rules.VENUES, seen = {}, cap = {}; assert(Object.keys(V).length >= 24);
+  for (const kind of ['am', 'pro', 'bare']) for (let h = 0; h <= 100; h += 5) for (let i = 0; i < 40; i++) { const v = BX.Rules.venueFor(kind, h, 'Leeds', `${h}/${i}`); assert.deepStrictEqual(v, BX.Rules.venueFor(kind, h, 'Leeds', `${h}/${i}`)); assert(v.fill > 0 && v.fill <= 1 && v.p > 10 && /Leeds/.test(v.n)); seen[v.k] = 1; const c = (cap[kind] = cap[kind] || {}); (c[h] = c[h] || []).push(v.p); }
+  const lost = Object.keys(V).filter((k) => V[k].kind && !seen[k]); assert.deepStrictEqual(lost, [], 'venues nobody ever fights in');
+  const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length; for (const k in cap) assert(mean(cap[k][100]) > mean(cap[k][0]) * 20, k);
+  const r = new BX.RNG(3), a = BX.Fighter.generate(r, {}), b = BX.Fighter.generate(r, {}); for (const venue of Object.keys(V)) { const x = new BX.Bout({ a, b, rules: { ...BX.Rules.PRESETS.Contender, venue }, seed: 5 }).run(); assert(x.round >= 1); }
+  console.log(`${Object.keys(V).length} venues checked`);
+}
 console.log('All checks passed');

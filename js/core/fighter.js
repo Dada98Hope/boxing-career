@@ -33,7 +33,12 @@
      fight  what he weighs in the ring
      ratio  that weight against a typical man in the division on fight night
      drain  0 = fresh, 1 = badly dried out. Small cuts are free, big ones are not */
-  function scales(f, sameDay) {
+  /* band: a combined class, { ref: the division it is built round, lb: its top limit or null }. */
+  function scales(f, sameDay, band) {
+    if (band) {
+      const ref = WEIGHTS[band.ref].lb, lb = band.lb || 999, weighIn = Math.min(f.walk, lb), cut = 1 - weighIn / f.walk, fight = weighIn + (f.walk - weighIn) * 0.8;
+      return { limit: band.lb, weighIn, fight, cut, drain: clamp((cut - 0.075) / 0.08, 0, 1.6), ratio: 1 + clamp(fight / (ref * 1.07) - 1, -0.14, 0.16) * 0.6 };
+    }
     const w = WEIGHTS[f.weight];
     if (w.open) return { limit: null, weighIn: f.walk, fight: f.walk, cut: 0, drain: 0, ratio: f.walk / w.lb };
     const weighIn = Math.min(f.walk, w.lb), cut = 1 - weighIn / f.walk;

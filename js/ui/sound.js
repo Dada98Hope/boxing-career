@@ -151,7 +151,7 @@
     start(bout) {
       warm(); open(); if (!ctx) return;
       ctx.resume(); on = true; excite = 0.35; last = {};
-      const r = bout.rules, sparring = r.venue === 'small', hall = sparring ? 0.12 : r.headgear ? 0.5 : r.rounds >= 12 ? 1 : 0.8;
+      const r = bout.rules, sparring = r.venue === 'small', hall = (r.hall || 0.8) * (0.55 + 0.45 * (r.fill || 1));
       fight = { hall, sparring, quiet: 0, speed: 1, breath: [0, 0], warned: 0, raw: r.bare || r.gloveKey === 'mma' };
       this.bed();
     },
@@ -200,13 +200,18 @@
         if (ev.F > 4) play('body', { gain: k * 0.5, rate: slow * 0.8, pan: x });
         if (ev.body && ev.F > 3.2 && often('winded', 0.9)) play('winded', { gain: 0.1 + F * 0.22, when: 0.07, rate: slow, pan: x, echo: 0.2 });
         if (ev.flush) { fight.quiet = 0; excite = Math.min(1.1, excite + ev.F * 0.045); if (ev.F > 3.4 && !replay && often('ooh', 1.6)) crowd('ooh', clamp(ev.F * 0.075, 0.15, 0.6), { when: rnd(0.1, 0.2) }); }
+      } else if (ev.type === 'foul' && !fast) {
+        if (ev.kind === 'low blow') { play('body', { gain: 0.5, rate: slow * 0.85, pan: x, cut: 1800 }); play('winded', { gain: 0.3, when: 0.05, rate: slow, pan: x }); if (!replay) crowd('ooh', 0.5, { when: 0.12 }); }
+        else if (ev.kind === 'headbutt') { play('bare', { gain: 0.65, rate: slow * 0.7, pan: x }); play('block', { gain: 0.4, rate: slow * 0.7, pan: x }); }
+        else play('bare', { gain: 0.5, rate: slow * (ev.kind === 'elbow' ? 1.15 : 0.9), pan: x });
+        if (!replay) crowd('boo', ev.call === 'missed' ? 0.3 : 0.2, { when: 0.4 });
       } else if (replay) return;
       else if (ev.type === 'hurt') { excite = Math.min(1.2, excite + 0.4); fight.quiet = 0; if (often('roar', 2.5)) crowd('roar', 0.42, { when: 0.15 }); }
       else if (ev.type === 'knockdown') { excite = 1.3; fight.quiet = 0; last.roar = performance.now(); crowd('ooh', 0.6, { when: 0.05 }); crowd('roar', 0.95, { when: 0.22 }); crowd('roar', 0.6, { when: 1.7 }); crowd('whistle', 0.1, { when: 1.5 }); }
       else if (ev.type === 'roundStart') { play('bell', { gain: 0.4 }); if (ev.round === bout.rules.rounds && ev.round > 1) crowd('roar', 0.35, { when: 0.3 }); }
       else if (ev.type === 'roundEnd') { for (let i = 0; i < 3; i++) play('bell', { gain: 0.42, when: i * 0.32 }); crowd('applause', 0.4 + excite * 0.3, { when: 0.7 }); }
       else if (ev.type === 'result' && ev.result.early) { excite = 1.3; for (let i = 0; i < 4; i++) play('bell', { gain: 0.36, when: 0.25 + i * 0.28 }); crowd('roar', 1, { when: 0.3 }); crowd('applause', 0.7, { when: 1.6 }); }
-      else if (ev.type === 'foul') crowd('boo', ev.call === 'missed' ? 0.3 : 0.2, { when: 0.3 });
+      else if (ev.type === 'clinch' || ev.type === 'break') { if (fight.speed <= 2 && often('grapple', 0.6)) { play('grunt', { gain: 0.08, pan: x }); play('step', { gain: 0.09, pan: x }); } }
       else if (ev.type === 'taunt') crowd('ooh', 0.16);
       else if (ev.type === 'rise') crowd('applause', 0.35);
     },

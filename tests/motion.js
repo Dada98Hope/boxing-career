@@ -33,3 +33,23 @@ function strip(preset, seed, want, frames = 8, gap = 0.16, tweak) {
   }
   box.replaceWith(row); return bout.round + ' ' + bout.phase;
 }
+/* Find the nth time want(ev, bout) happens in any seed, and show the frames round it: what does this move look like? */
+function catchIt(title, preset, want, { lead = 0.3, frames = 8, gap = 0.1, zoom = 2.6, nth = 1, from = 1, size = 240 } = {}) {
+  const make = (seed) => { const rng = new BX.RNG(seed), mk = () => BX.Fighter.generate(rng, { weight: 7, level: 72, temper: 'Dirty fighter' in BX.TEMPERS ? 'Dirty fighter' : undefined }); return new BX.Bout({ a: mk(), b: mk(), rules: { ...BX.Rules.PRESETS[preset] }, seed }); };
+  let tick = 0, seed = from, n = 0;
+  for (; seed < from + 80 && !tick; seed++) { const b = make(seed); let hit = false; b.on((ev) => { if (!hit && want(ev, b) && ++n >= nth) hit = true; }); while (!b.result && !hit) { b.step(); if (b.phase === 'rest') b.skipRest(); } if (hit) { tick = b.ticks; break; } }
+  if (!tick) return `${title}: never happened`;
+  const box = document.createElement('div'); box.className = 'ringwrap'; box.style.cssText = 'width:600px;min-width:0'; box.innerHTML = '<canvas style="width:100%;aspect-ratio:1.36;display:block"></canvas>'; document.getElementById('grid').append(box);
+  const b = make(seed), cv = box.firstChild, ring = new BX.RingView(cv, b); ring.fast = true;
+  while (b.ticks < tick - lead * 30) { b.step(); if (b.phase === 'rest') b.skipRest(); }
+  ring.fast = false; ring.cut = true; ring.draw({ mode: 'live', dt: 1, alpha: 1 });
+  const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:3px;grid-column:1/-1;position:relative'; row.innerHTML = `<b style="position:absolute;z-index:2;left:4px;top:2px;color:#ffd34a;font:700 13px sans-serif">${title}</b>`;
+  for (let i = 0; i < frames; i++) {
+    const c = document.createElement('canvas'), k = cv.width / cv.clientWidth; c.width = c.height = size; c.style.width = `${98 / frames}%`;
+    // centre on the men
+    const g = c.getContext('2d'), S = cv.height / k / (ring.half * 2 + 3.4) * ring.cam.z, [p, q] = ring.men, mx = ((p.x + q.x) / 2 - ring.cam.x) * S + cv.clientWidth / 2, my = ((p.y + q.y) / 2 - ring.cam.y) * S + cv.clientHeight / 2, w = size / zoom;
+    g.imageSmoothingQuality = 'high'; g.drawImage(cv, (mx - w / 2) * k, (my - w / 2) * k, w * k, w * k, 0, 0, size, size); row.append(c);
+    for (let t = 0; t < gap - 1e-6; t += BX.TICK) { if (b.phase === 'fight' || b.phase === 'count') b.step(); ring.draw({ mode: 'live', dt: BX.TICK, alpha: 1 }); }
+  }
+  box.replaceWith(row); return `${title}: seed ${seed}, tick ${tick}`;
+}

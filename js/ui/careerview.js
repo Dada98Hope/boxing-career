@@ -13,15 +13,19 @@
   /* ================= main menu and creation ================= */
   async function home() {
     BX.App.show('home'); document.body.classList.remove('bare');
-    let card = null; try { card = await Store.load('card'); } catch (e) { Store.failed = true; }
+    let card = null, raw = null; try { card = await Store.load('card'); raw = await Store.load('bareCard'); } catch (e) { Store.failed = true; }
     P.draft = card && { look: card.look };
     $('#home').innerHTML = `<header class="top"><h1>Boxing Career</h1><p>Sixteen years old, a hundred years of history ahead of you in the record book.</p></header>
-      ${card ? `<section class="card resume">${P.face('look')}<div><h2>${esc(card.name)}</h2><p>${card.div}, ${card.record}. ${card.over ? 'Retired' : `Aged ${card.age}`}, ${card.year}.</p><button class="primary" data-go2="load" type="button">${card.over ? 'Look back' : 'Continue'}</button></div></section>` : ''}
-      <div class="go"><button ${card ? '' : 'class="primary"'} data-go2="new" type="button">New career</button><button data-go2="lab" type="button">Single fight</button></div>
+      ${card ? `<section class="card resume">${P.face('look')}<div><h2>${esc(card.name)}</h2><p>Boxing. ${card.div}, ${card.record}. ${card.over ? 'Retired' : `Aged ${card.age}`}, ${card.year}.</p><button class="primary" data-go2="load" type="button">${card.over ? 'Look back' : 'Continue'}</button></div></section>` : ''}
+      ${raw ? `<section class="card resume knuckle">${P.face('raw')}<div><h2>${esc(raw.name)}</h2><p>Bare knuckle. ${esc(raw.org)}, ${raw.record}. ${raw.over ? 'Finished' : `Aged ${raw.age}`}, ${raw.year}.</p><button class="primary" data-go2="bareload" type="button">${raw.over ? 'Look back' : 'Continue'}</button></div></section>` : ''}
+      <div class="modes"><button class="mode" data-go2="new" type="button"><b>${card ? 'New boxing career' : 'Boxing career'}</b><span>Start at 16 as an amateur. Medals, money, four world belts, and a century of history.</span></button>
+        <button class="mode raw" data-go2="bare" type="button"><b>${raw ? 'New bare-knuckle career' : 'Bare-knuckle career'}</b><span>Start at 20 in a barn. Ten organisations up to the BKC, no gloves, and a body that will not last.</span></button></div>
+      <div class="go"><button data-go2="lab" type="button">Single fight</button></div>
       ${Store.failed ? '<p class="warn">This browser is not letting the page save. You can play, but the career will be lost when you close it.</p>' : ''}`;
-    P.paint($('#home'));
+    P.paint($('#home'), null, { raw: raw && { look: raw.look } });
     $('#home').onclick = async (e) => {
-      const go = e.target.dataset.go2; if (!go) return;
+      const at = e.target.closest('[data-go2]'), go = at && at.dataset.go2; if (!go) return;
+      if (go === 'bare') return create(!!raw, true); if (go === 'bareload') { at.textContent = 'Loading'; at.disabled = true; return BX.BareView.load().catch((err) => { console.error(err); toast('That save could not be opened.'); home(); }); }
       if (go === 'lab') return BX.App.show('setup'); if (go === 'new') return create(!!card);
       e.target.textContent = 'Loading'; e.target.disabled = true;
       try { V.c = Career.unpack(await Store.load('career')); V.last = null; V.tab = 'week'; enter(); } catch (err) { console.error(err); toast('That save could not be opened.'); home(); }
@@ -29,34 +33,34 @@
   }
   function enter() { V.rank.d = V.c.rec.div; V.hist.d = V.c.rec.div; BX.App.show('career'); render(); }
 
-  function create(replaces) {
+  function create(replaces, raw) {
     const rng = new BX.RNG(Date.now()), N = BX.NATIONS;
     const d = (V.draft = V.draft || { nat: 'United States', weight: 4, stance: 'Orthodox', style: 'Boxer-puncher', temper: 'Quiet professional', talent: 'good', height: WEIGHTS[4].height, reach: WEIGHTS[4].reach, look: BX.makeLook(rng, 17), name: '', nick: '' });
     if (!BX.TEMPERS[d.temper]) d.temper = Object.keys(BX.TEMPERS)[0];
     if (!d.name) { d.name = `${rng.pick(N[d.nat].first)} ${rng.pick(N[d.nat].last)}`; d.look.beard = 'Clean shaven'; }
-    P.draft = d; BX.App.show('career');
+    P.draft = d; BX.App.show('career'); document.body.classList.toggle('bare', !!raw); const years = raw ? 20 : 17;
     const opt = (list, now, f = (x) => x) => list.map((x) => `<option value="${esc(x)}"${x === now ? ' selected' : ''}>${esc(f(x))}</option>`).join(''), fam = [...new Set(Object.values(BX.STYLES).map((s) => s.family))];
-    const TALENT = [['gifted', 'Gifted', 'Coaches stop talking when you hit the bag. World titles are realistic.'], ['good', 'Talented', 'A real prospect. A world title if you do nearly everything right.'], ['honest', 'Honest worker', 'No gifts. Every step up has to be earned.']];
+    const TALENT = raw ? [['gifted', 'Born to it', 'Heavy hands and no fear. The BKC title is there if your body holds.'], ['good', 'Tough and talented', 'You can reach the BKC. The belt would take a great night.'], ['honest', 'Just stubborn', 'Every rung is a war. The small rooms will love you.']] : [['gifted', 'Gifted', 'Coaches stop talking when you hit the bag. World titles are realistic.'], ['good', 'Talented', 'A real prospect. A world title if you do nearly everything right.'], ['honest', 'Honest worker', 'No gifts. Every step up has to be earned.']];
     const draw = () => {
       const w = WEIGHTS[d.weight];
-      el().innerHTML = `<header class="top"><button type="button" data-n="back">Main menu</button><h1>New career</h1><p>You are 16 and have never boxed for real.</p></header>
+      el().innerHTML = `<header class="top"><button type="button" data-n="back">Main menu</button><h1>${raw ? 'New bare-knuckle career' : 'New career'}</h1><p>${raw ? 'You are 20. Nobody knows your name, and nobody will lend you gloves.' : 'You are 16 and have never boxed for real.'}</p></header>
       <section class="card make"><div class="lookbox">${P.face('look')}
         ${[['skin', 'Skin'], ['hairColor', 'Hair colour'], ['eyes', 'Eyes']].map(([k, l]) => `<div class="swatches" role="group" aria-label="${l}"><span>${l}</span>${BX.LOOKS[k].map((c, i) => `<button type="button" data-look="${k}" data-v="${c}" style="background:${c}" aria-label="${l} ${i + 1}" aria-pressed="${d.look[k] === c}"></button>`).join('')}</div>`).join('')}
         <div class="pair">${[['hair', 'Hair'], ['beard', 'Beard'], ['build', 'Face'], ['nose', 'Nose']].map(([k, l]) => `<label>${l}<select data-lk="${k}">${opt(BX.LOOKS[k], d.look[k])}</select></label>`).join('')}</div><button type="button" data-n="look">Random look</button></div>
       <div class="fields"><div class="pair"><label>Name<input class="name" data-k="name" maxlength="28" value="${esc(d.name)}"></label><label>Nickname (optional)<input class="name" data-k="nick" maxlength="20" value="${esc(d.nick)}"></label>
-        <label>Country<select data-k="nat">${opt(Object.keys(N), d.nat)}</select></label><label>Weight class<select data-k="weight">${WEIGHTS.map((x, i) => `<option value="${i}"${i === d.weight ? ' selected' : ''}>${x.name}, ${x.open ? 'over 200' : x.lb} lb</option>`).join('')}</select></label>
+        <label>Country<select data-k="nat">${opt(Object.keys(N), d.nat)}</select></label><label>Weight class${raw ? ' (you also fight one up and one down)' : ''}<select data-k="weight">${WEIGHTS.map((x, i) => `<option value="${i}"${i === d.weight ? ' selected' : ''}>${x.name}, ${x.open ? 'over 200' : x.lb} lb</option>`).join('')}</select></label>
         <label>Height, ${d.height} cm<input type="range" data-k="height" min="${w.height - 10}" max="${w.height + 12}" value="${d.height}"></label><label>Reach, ${d.reach} cm<input type="range" data-k="reach" min="${w.reach - 12}" max="${w.reach + 14}" value="${d.reach}"></label>
         <label>Stance<select data-k="stance">${opt(['Orthodox', 'Southpaw'], d.stance)}</select></label><label>Temperament<select data-k="temper">${opt(Object.keys(BX.TEMPERS), d.temper)}</select></label></div>
         <label>Fighting style<select data-k="style">${fam.map((f) => `<optgroup label="${f}">${opt(Object.keys(BX.STYLES).filter((s) => BX.STYLES[s].family === f), d.style)}</optgroup>`).join('')}</select></label><p class="dim">${esc(BX.STYLES[d.style].desc)}</p>
         <div class="choices" role="group" aria-label="Talent">${TALENT.map(([k, l, t]) => `<button type="button" data-t="${k}" aria-pressed="${d.talent === k}"><b>${l}</b>${t}</button>`).join('')}</div>
-        <button class="primary" type="button" data-n="go">Build the world and start</button>${replaces ? '<p class="warn">Starting replaces the career you have saved.</p>' : ''}</div></section>`;
+        <button class="primary" type="button" data-n="go">${raw ? 'Take off the gloves' : 'Build the world and start'}</button>${replaces ? `<p class="warn">Starting replaces the ${raw ? 'bare-knuckle ' : 'boxing '}career you have saved.</p>` : ''}</div></section>`;
       P.paint(el());
     };
     draw();
     el().onclick = (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.n === 'back') return home(); if (b.dataset.n === 'look') { d.look = { ...BX.makeLook(rng, 17), beard: 'Clean shaven' }; return draw(); }
-      if (b.dataset.look) { d.look[b.dataset.look] = b.dataset.v; return draw(); } if (b.dataset.t) { d.talent = b.dataset.t; return draw(); } if (b.dataset.n === 'go') build(d);
+      if (b.dataset.n === 'back') return home(); if (b.dataset.n === 'look') { d.look = raw ? BX.makeLook(rng, years) : { ...BX.makeLook(rng, 17), beard: 'Clean shaven' }; return draw(); }
+      if (b.dataset.look) { d.look[b.dataset.look] = b.dataset.v; return draw(); } if (b.dataset.t) { d.talent = b.dataset.t; return draw(); } if (b.dataset.n === 'go') { if (raw) BX.BareView.begin(d); else build(d); }
     };
     el().oninput = null;
     el().onchange = (e) => {
@@ -104,7 +108,7 @@
     const { c } = V, w = c.world;
     if (c.over) return `<section class="card poster"><h2>${esc(c.over.text)}</h2><p>${esc(c.over.why)} Career score ${c.over.score}.</p>${place()}</section>`;
     if (c.cup) { const m = c.cupFoe(); return card(m, `${esc(c.cup.name)}`, `${c.cupStage()}, three rounds`, []); }
-    if (c.fight) { const f = c.fight; return card(w.get(f.o), f.keys.length ? esc(c.beltText(f.keys)) : f.kind, `${f.rounds} rounds in ${esc(f.city)}, ${P.weeks(f.w - c.w)}${f.purse ? `. Purse ${P.money(f.purse)}` : ''}`, f.keys, true); }
+    if (c.fight) { const f = c.fight; return card(w.get(f.o), f.keys.length ? esc(c.beltText(f.keys)) : f.kind, `${f.rounds} rounds at ${P.hall(c.venue(f), f.city)}, ${P.weeks(f.w - c.w)}${f.purse ? `. Purse ${P.money(f.purse)}` : ''}`, f.keys, true); }
     const next = c.entered; if (next) return `<section class="card poster"><h2>${esc(next.name)}</h2><p>Starts ${P.weeks(next.w - c.w)}. Make sure you can make the weight.</p>${weightLine()}<button type="button" data-act="tab" data-v="fights">See the calendar</button></section>`;
     const ban = c.banned > c.w ? `The doctors want you to rest for another ${c.banned - c.w} weeks.` : c.offers.length ? `${c.offers.length} offers are waiting.` : 'No offers this week.';
     return `<section class="card poster"><h2>No fight signed</h2><p>${ban}</p><button type="button" ${c.offers.length ? 'class="primary"' : ''} data-act="tab" data-v="fights">Look at fights</button></section>`;
@@ -137,7 +141,7 @@
         return `<article class="offer ${o.keys.length ? 'title' : ''}">${P.face(m.id)}<div><header><h3>${P.who(m)}</h3><span>${o.keys.length ? esc(c.beltText(o.keys)) : esc(o.kind)}</span></header>${o.keys.length ? `<div>${P.belts(o.keys)}</div>` : ''}
           <p>${P.rec(m)}, ${Math.floor(w.age(m))}, ${P.nation(m)}. ${c.pro ? w.place(m) ? `Ranked ${w.place(m)}` : 'World champion' : `Amateur no. ${w.amRanking(m.div).indexOf(m) + 1}`}. ${esc(m.style)}, ${s.f.height} cm, reach ${s.f.reach}.</p>
           <p><b class="${s.diff > 2 ? 'neg' : s.diff < -2 ? 'pos' : ''}">${s.word}.</b> Watch his ${s.strong.slice(0, 2).map((k) => P.low(k)).join(' and ')}. Weak spot: ${P.low(s.weak[0])}.</p>
-          <p class="dim">${o.rounds} rounds in ${esc(o.city)}, ${P.weeks(o.w - c.w)}.${o.purse ? ` Purse <b>${P.money(o.purse)}</b>.` : ''}</p>${clash ? '<p class="warn">Too soon: the doctors have not cleared you.</p>' : ''}${cup ? `<p class="warn">Signing cancels your place at the ${esc(c.entered.name)}.</p>` : ''}
+          <p class="dim">${o.rounds} rounds at ${P.hall(c.venue(o), o.city)}, ${P.weeks(o.w - c.w)}.${o.purse ? ` Purse <b>${P.money(o.purse)}</b>.` : ''}</p>${clash ? '<p class="warn">Too soon: the doctors have not cleared you.</p>' : ''}${cup ? `<p class="warn">Signing cancels your place at the ${esc(c.entered.name)}.</p>` : ''}
           <div class="acts"><button class="primary" type="button" data-act="sign" data-i="${i}" ${clash || block ? 'disabled' : ''}>Sign</button>${o.purse && !o.haggled ? `<button type="button" data-act="haggle" data-i="${i}">Ask for more money</button>` : ''}</div></div></article>`; };
       const list = c.fight || c.cup ? poster() : `<section class="card"><h2>Offers</h2>${block ? `<p class="warn">${esc(block)}</p>` : ''}${c.offers.length ? `<div class="offers">${c.offers.map(offer).join('')}</div>` : '<p class="dim">Nothing this week. New offers come every few weeks, or call somebody out from the rankings.</p>'}</section>`;
       const cal = c.pro ? '' : `<section class="card"><h2>Tournaments</h2><p class="dim">You box again every few hours, so damage carries over. You weigh in on the same day.</p><ul class="calendar">${c.eventsAhead().map((e) => `<li class="${e.open ? '' : 'shut'}"><div><b>${esc(e.name)}</b><span>${P.date(e.w, true)}, ${P.weeks(e.w - c.w)}. ${e.size} men. ${esc(e.needs)}.</span></div>${e.open && !c.fight ? `<button type="button" data-act="enter" data-v="${esc(e.name)}" aria-pressed="${!!(c.entered && c.entered.w === e.w)}">${c.entered && c.entered.w === e.w ? 'Entered' : 'Enter'}</button>` : `<em>${e.open ? 'You have a fight' : 'Not qualified'}</em>`}</li>`).join('')}</ul></section>`;
@@ -246,7 +250,7 @@
     const rows = [['Record', P.rec(c.rec), P.rec(foe)], ['Age', Math.floor(c.age), Math.floor(c.world.age(foe))], ['Height', `${card.a.height} cm`, `${card.b.height} cm`], ['Reach', `${card.a.reach} cm`, `${card.b.reach} cm`], ['Weigh-in', `${a.weighIn.toFixed(1)} lb`, `${b.weighIn.toFixed(1)} lb`], ['In the ring', `${Math.round(a.fight)} lb`, `${Math.round(b.fight)} lb`], ['Style', esc(card.a.style), esc(card.b.style)]];
     const say = []; if (!c.cup && c.fight.miss) say.push(`You missed the weight. ${c.pro ? 'A quarter of your purse is gone' : 'The bout goes on as an exhibition weight'}${keys.length ? ', and you cannot win the title tonight' : ''}.`);
     if (a.drain > 0.5) say.push('The weight cut has taken a lot out of you.'); if (c.tired > 50) say.push('You go in tired.'); if (c.fit < 60) say.push('Your fitness is not where it should be.'); if (c.injuries.length) say.push(`You are carrying an injury: ${c.injuries.map((i) => i.label.toLowerCase()).join(', ')}.`); if (c.cup && c.cup.trauma > 25) say.push('You are still sore from your last bout.'); if (!say.length) say.push(x.stamina > 1 ? 'You are in the shape of your life.' : 'You are ready.');
-    el().innerHTML = `<section class="night"><p>${c.cup ? c.cupStage() : `${esc(c.fight.city)}, ${c.fight.rounds} rounds`}</p><h1>${esc(name)}</h1>${keys.length ? `<div class="stake">${keys.map((k) => P.belt(k, true)).join('')}</div>` : ''}
+    el().innerHTML = `<section class="night"><p>${c.cup ? `${c.cupStage()}, ` : `${c.fight.rounds} rounds, `}${P.hall(c.venue(), c.cup ? c.venue().city : c.fight.city)}, ${c.venue().p.toLocaleString('en-US')} people in</p><h1>${esc(name)}</h1>${keys.length ? `<div class="stake">${keys.map((k) => P.belt(k, true)).join('')}</div>` : ''}
       <div class="versus big"><div class="red">${P.face(c.id)}<h2>${esc(c.f.name)}</h2></div><table>${rows.map(([l, p, q]) => `<tr><td>${p}</td><th scope="row">${l}</th><td>${q}</td></tr>`).join('')}</table><div class="blue">${P.face(foe.id)}<h2>${esc(foe.name)}</h2></div></div>
       ${say.map((t) => `<p>${esc(t)}</p>`).join('')}<div class="go"><button class="primary" data-act="watch" data-v="ring" type="button">Watch the fight</button><button data-act="watch" data-v="text" type="button">Follow as text</button><button data-act="watch" data-v="instant" type="button">Just the result</button></div></section>`;
     BX.App.show('career'); P.paint(el(), c.world);
