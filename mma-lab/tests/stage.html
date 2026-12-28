@@ -1,0 +1,30 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Stage sheet</title><link rel="stylesheet" href="../css/style.css">
+<!-- Shows single moments of the broadcast: stage('Bareknuckle', seed, 'corner'). -->
+<style>body{padding:10px}#grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}</style><div id="grid"></div>
+<script>
+const files=['core/rng','core/looks','core/people','core/styles','core/fighter','core/rules','core/injuries','core/scoring','core/engine','ui/commentary','ui/paint','ui/faceview','ui/arena','ui/figure','ui/fall','ui/skeleton','ui/solid','ui/bodies','ui/recorder','ui/ringview'];
+document.write(files.map(f=>`<script src="../js/${f}.js?${Date.now()}"><\/script>`).join(''));
+document.write('<script>BX.$=(s,e=document)=>e.querySelector(s);BX.esc=s=>String(s);<\/script><script src="../js/ui/broadcast.js?'+Date.now()+'"><\/script>');
+</script>
+<script>
+function stage(preset,seed,want,rounds=3){
+  document.querySelectorAll('#grid [id]').forEach(e=>e.removeAttribute('id'));
+  const box=document.createElement('div');box.className='ringwrap';box.style.minWidth=0;box.style.width='100%';
+  box.innerHTML='<canvas id="ring" style="width:100%;aspect-ratio:1.36;display:block"></canvas><div id="wipe" style="display:none"></div><div id="tag" class="tag" hidden></div><div id="board" class="board" hidden></div><div id="lower" class="lower" hidden></div>';
+  document.getElementById('grid').append(box);
+  const rng=new BX.RNG(seed),mk=()=>BX.Fighter.generate(rng,{weight:7,level:72}),a=mk(),b=mk();
+  const bout=new BX.Bout({a,b,rules:BX.Rules.PRESETS[preset],seed}),rec=new BX.Recorder(bout);
+  const $=BX.$;BX.$=(s)=>box.querySelector(s);
+  const ring=new BX.RingView(box.querySelector('canvas'),bout),m={bout,rec,ring,speed:1,reveal(){}},show=new BX.Show(m);
+  BX.$=$;ring.fast=true;
+  const post=!['corner','walk','stats','wide','live'].includes(want);
+  while(!bout.result&&(post||want==='live'?want!=='live'||!(bout.round>=rounds&&bout.clock<rounds*30):!(bout.phase==='rest'&&bout.round>=rounds))){bout.step();rec.tick()}
+  ring.fast=false;
+  if(want==='live'){for(let i=0;i<60;i++){bout.step();ring.draw({mode:'live',dt:1/30,alpha:1})}return bout.result}
+  if(bout.result&&!post)return 'ended early';
+  show[post?'post':'rest']();
+  let n=0;const frames=want==='clip'?48:want==='corner'?90:70;
+  while(show.seg&&n++<9000){show.update(1/30);if(show.seg&&show.seg.k===want&&show.t>=0&&(show.c=(show.c||0)+1)>=frames)break}
+  return bout.result&&bout.result.method;
+}
+</script>

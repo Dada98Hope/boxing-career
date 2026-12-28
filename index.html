@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boxing Career</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/career.css">
+</head>
+<body>
+
+<main id="home" class="screen"></main>
+<main id="career" class="screen" hidden></main>
+<dialog id="profile" aria-label="Fighter profile"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<main id="setup" class="screen" hidden>
+  <header class="top">
+    <button id="toHome" type="button">Main menu</button>
+    <h1>Fight Lab</h1>
+    <p>Match two fighters, set the rules, and see who walks out.</p>
+  </header>
+
+  <section class="card" aria-label="Fighters">
+    <div class="corners">
+      <div class="corner red" id="corner0"></div>
+      <div class="mid">
+        <label>Weight class <select id="weight"></select></label>
+        <button id="swap" type="button">Swap corners</button>
+      </div>
+      <div class="corner blue" id="corner1"></div>
+    </div>
+    <div id="tape"></div>
+  </section>
+
+  <section class="card" aria-label="Rules">
+    <div class="presets" id="presets" role="group" aria-label="Rule sets"></div>
+    <div class="rules" id="rules"></div>
+    <div class="officials" id="officials"></div>
+  </section>
+
+  <section class="go">
+    <button class="primary" data-go="ring" type="button">Watch from above</button>
+    <button data-go="text" type="button">Follow as text</button>
+    <button data-go="instant" type="button">Instant result</button>
+    <button id="odds" type="button">Run it 200 times</button>
+    <div id="oddsOut" aria-live="polite"></div>
+  </section>
+</main>
+
+<main id="bout" class="screen" hidden>
+  <div class="bar">
+    <button id="quit" type="button">Back</button>
+    <div class="clock"><span id="roundNo"></span><b id="time"></b></div>
+    <div class="controls">
+      <div class="seg" id="views" role="group" aria-label="View">
+        <button data-view="ring" type="button">Above</button><button data-view="text" type="button">Text</button>
+      </div>
+      <div class="seg" id="speeds" role="group" aria-label="Speed"></div>
+      <label class="vol">Sound <input id="volume" type="range" min="0" max="100"></label>
+      <button id="full" type="button" title="Key: F">Full screen</button>
+      <button id="pause" type="button">Pause</button>
+      <button id="skip" type="button">Skip to result</button>
+    </div>
+  </div>
+  <div class="arena" id="arena">
+    <aside class="man red" id="man0"></aside>
+    <div class="ringwrap"><canvas id="ring" aria-label="The ring from above"></canvas>
+      <div id="wipe" aria-hidden="true"></div>
+      <div id="bug" hidden></div><div id="tag" class="tag" hidden></div>
+      <div id="board" class="board" hidden></div>
+      <div id="lower" class="lower" aria-live="polite" hidden></div>
+      <button id="skipShow" type="button" hidden>Skip break</button>
+    </div>
+    <aside class="man blue" id="man1"></aside>
+    <ol id="feed" aria-label="Commentary" tabindex="0"></ol>
+  </div>
+</main>
+
+<main id="result" class="screen" hidden></main>
+
+<!-- Plain scripts, so the game runs by opening this file. Order matters. -->
+<script src="js/core/rng.js"></script>
+<script src="js/core/looks.js"></script>
+<script src="js/core/people.js"></script>
+<script src="js/core/styles.js"></script>
+<script src="js/core/fighter.js"></script>
+<script src="js/core/rules.js"></script>
+<script src="js/core/injuries.js"></script>
+<script src="js/core/scoring.js"></script>
+<script src="js/core/engine.js"></script>
+<script src="js/career/nations.js"></script>
+<script src="js/career/world.js"></script>
+<script src="js/career/career.js"></script>
+<script src="js/ui/commentary.js"></script>
+<script src="js/ui/paint.js"></script>
+<script src="js/ui/faceview.js"></script>
+<script src="js/ui/arena.js"></script>
+<script src="js/ui/figure.js"></script>
+<script src="js/ui/fall.js"></script>
+<script src="js/ui/sound.js"></script>
+<script src="js/ui/recorder.js"></script>
+<script src="js/ui/ringview.js"></script>
+<script src="js/ui/setup.js"></script>
+<script src="js/ui/broadcast.js"></script>
+<script src="js/ui/boutscreen.js"></script>
+<script src="js/ui/resultscreen.js"></script>
+<script src="js/ui/store.js"></script>
+<script src="js/ui/careerparts.js"></script>
+<script src="js/ui/careerview.js"></script>
+<script src="js/ui/app.js"></script>
+</body>
+</html>

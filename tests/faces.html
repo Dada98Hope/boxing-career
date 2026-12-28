@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Face sheet</title><style>body{margin:0;background:#1b212a}</style><canvas id="c"></canvas>
+<script src="../js/core/rng.js"></script><script src="../js/core/looks.js"></script><script src="../js/ui/paint.js"></script><script src="../js/ui/faceview.js"></script>
+<script>
+/* Contact sheet: every hairstyle and beard on top, then the same men through a hard night. */
+const S=0.8,W=170,H=212,c=document.getElementById('c'),d=devicePixelRatio||1;c.width=1280*d;c.height=850*d;c.style.width='1280px';const g=c.getContext('2d');g.scale(d,d);
+const K=BX.LOOKS,B=['Lean face','Square jaw','Round face','Long face','Heavy brow'];
+for(let i=0;i<14;i++){const f=BX.freshFace({look:{skin:K.skin[i*5%12],hair:K.hair[i+(i>12)],hairColor:K.hairColor[i*3%10],beard:K.beard[i%10],eyes:K.eyes[i%6],build:B[i%5],nose:K.nose[i%5],tattoo:i%3==0}});BX.drawFace(g,f,{x:(i%7)*180+12,y:Math.floor(i/7)*H+10,scale:S});}
+const base=(i)=>({skin:K.skin[[2,8,5,10,1,7,3][i]],hair:K.hair[[2,3,1,7,11,0,14][i]],hairColor:K.hairColor[[3,0,1,0,6,0,4][i]],beard:K.beard[[1,0,6,3,0,7,1][i]],eyes:K.eyes[i%6],build:B[i%5],nose:K.nose[i%5]});
+const D=[{en:.8,head:8,marks:{cheekR:.3}},{en:.6,head:25,swell:{L:.5,R:.1},marks:{cheekL:.6,browL:.4}},{en:.5,head:40,swell:{L:.2,R:1.05},marks:{cheekR:.8,browR:.7,nose:.4},cuts:[{site:'right eyebrow',sev:1.6,bleed:1,run:.7}]},{en:.4,head:50,breaks:{nose:1},noseBleed:.9,marks:{nose:.8,cheekL:.5},cuts:[{site:'left cheek',sev:1.2,bleed:.05,run:0}]},{en:.45,head:55,swell:{L:.8,R:.4},marks:{cheekL:.9,cheekR:.5,chin:.6},cuts:[{site:'forehead',sev:2.8,bleed:1,run:1},{site:'lip',sev:1.3,bleed:1,run:.6}]},{en:.3,head:70,swell:{L:1.1,R:1.1},breaks:{jaw:1},marks:{cheekL:1,cheekR:1,browL:.6},cuts:[{site:'left eyebrow',sev:3.4,bleed:1,run:1},{site:'bridge of the nose',sev:1.5,bleed:.6,run:.5}]},{en:.85,head:45,swell:{L:.4,R:.3},marks:{cheekL:.5},cuts:[{site:'right eyebrow',sev:2.6,bleed:.1,run:0},{site:'left eyelid',sev:1,bleed:.05,run:0}]}];
+D.forEach((o,i)=>{for(let k=0;k<2;k++){const f=Object.assign(BX.freshFace({look:base((i+k*3)%7)}),o);BX.drawFace(g,f,{x:i*180+12,y:(2+k)*H,scale:S,headgear:k&&i==1?'#d8352a':null,vest:k&&i==1?'#d8352a':null});}});
+</script>
