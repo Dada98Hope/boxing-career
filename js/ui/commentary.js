@@ -98,9 +98,9 @@
     tape(ev, [a, b]) {
       this.say(ev, `Your referee is ${this.bout.ref.name}.`);
       const out = [], gap = (v, min, say) => { const d = v(a) - v(b); if (Math.abs(d) >= min) { const f = d > 0 ? a : b; out.push([f, say(f, Math.round(Math.abs(d)))]); } };
-      gap((f) => f.src.reach, 6, (f, d) => `${f.last} has ${d} cm of reach to work with.`);
-      gap((f) => f.src.height, 7, (f, d) => `${f.last} stands ${d} cm taller.`);
-      gap((f) => f.scales.fight, 6, (f, d) => `${f.last} has come in ${d} pounds heavier tonight.`);
+      gap((f) => f.src.reach, 6, (f, d) => `${f.last} has ${BX.Units.sayLength(d)} of reach to work with.`);
+      gap((f) => f.src.height, 7, (f, d) => `${f.last} stands ${BX.Units.sayLength(d)} taller.`);
+      gap((f) => f.scales.fight, 6, (f, d) => `${f.last} has come in ${BX.Units.sayWeight(d)} heavier tonight.`);
       for (const f of [a, b]) if (f.scales.drain > 0.5) out.push([f, `${f.last} looks drawn. That was a hard weight cut.`]);
       for (const [f, text] of out) this.say(ev, text, `c${f.i}`);
     }

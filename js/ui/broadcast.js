@@ -108,9 +108,9 @@
     caption(s) {
       const { bout } = this.m, [a, b] = bout.f, r = bout.result, side = (i) => (i ? 'blue' : 'red');
       if (s.k === 'tape') {
-        const ft = (cm) => { const t = Math.round(cm / 2.54); return `${Math.floor(t / 12)}'${t % 12}"`; };
+        const U = BX.Units;
         const row = (l, f) => `<tr><td>${esc(f(a))}</td><th>${l}</th><td>${esc(f(b))}</td></tr>`;
-        this.board(`<b>${bout.rules.rounds} rounds, ${esc(BX.WEIGHTS[a.src.weight].name.toLowerCase())}</b><table>${row('Age', (f) => Math.floor(f.src.age))}${row('Height', (f) => `${f.src.height} cm / ${ft(f.src.height)}`)}${row('Reach', (f) => `${f.src.reach} cm / ${ft(f.src.reach)}`)}${row('Weighed in', (f) => `${Math.round(f.scales.weighIn)} lb`)}${row('Tonight', (f) => `${Math.round(f.scales.fight)} lb`)}${row('Stance', (f) => f.src.stance)}</table>`, 'tape');
+        this.board(`<b>${bout.rules.rounds} rounds, ${esc(BX.WEIGHTS[a.src.weight].name.toLowerCase())}</b><table>${row('Age', (f) => Math.floor(f.src.age))}${row('Height', (f) => U.height(f.src.height))}${row('Reach', (f) => U.reach(f.src.reach))}${row('Weighed in', (f) => U.wt(f.scales.weighIn))}${row('Tonight', (f) => U.wt(f.scales.fight))}${row('Stance', (f) => f.src.stance)}</table>`, 'tape');
         this.tag('Tale of the tape');
       } else if (s.k === 'officials') {
         this.lower(`Referee: ${bout.ref.name}`, bout.ref.desc);

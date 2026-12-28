@@ -80,7 +80,7 @@
       const rng = new BX.RNG(m.seed ^ 0x5bd1e995);
       f.look = BX.makeLook(rng, 24);
       for (let i = 0; i < 40; i++) { const s = BX.LOOKS.skin.indexOf(f.look.skin); if (s >= lo && s <= hi) break; f.look = BX.makeLook(rng, 24); }
-      f.age = this.age(m); if (f.age > 37 && m.seed % 2) f.look.hairColor = BX.LOOKS.hairColor[8]; if (f.age < 19) f.look.beard = 'Clean shaven';
+      f.age = m.st === 'ret' && m.ret !== undefined ? (m.ret - m.born) / YEAR : this.age(m); if (f.age > 37 && m.seed % 2) f.look.hairColor = BX.LOOKS.hairColor[8]; if (f.age < 19) f.look.beard = 'Clean shaven';
       if (m.div !== m.div0) { f.weight = m.div; const w = WEIGHTS[m.div]; f.walk = Math.round(w.lb * (w.open ? 0.93 : 1.07)); }
       f.cliffAge = m.cliff; f.wear = m.wear; f.id = m.id;
       return f;
@@ -96,10 +96,11 @@
       if (m.st === 'pro') d.pro = d.pro.filter((i) => i !== m.id); else d.am = d.am.filter((i) => i !== m.id);
       for (const k in this.belts[m.div]) if (this.belts[m.div][k].champ === m.id) this.vacate(m.div, k);
       m.st = 'ret'; m.ret = this.w; d.rankAt = -99;
-      if (this.live && m.reigns) this.say(`${m.name}, a former world champion, has retired at ${m.W}-${m.L}-${m.D}.`, 'retire', m.id);
+      if (this.live && m.reigns) this.say(`${m.name}, a former world champion, has retired at ${m.W}-${m.L}-${m.D}${this.inHall(m)}.`, 'retire', m.id);
       if (!m.reigns && !m.you && !m.keep) this.men.delete(m.id);
       if (this.taken && m.name !== this.hero) this.taken.delete(m.name);
     }
+    inHall(m) { const p = BX.Hall ? BX.Hall.boxing(this, m).points : 0; return p >= 100 ? ` and goes into the Hall of Fame with ${p} points` : ''; }
     /* Moving up or down: the skills come with him, the ranking mostly does. */
     move(m, d) {
       const from = this.div[m.div], list = m.st === 'pro' ? 'pro' : 'am';

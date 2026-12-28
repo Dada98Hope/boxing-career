@@ -37,7 +37,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .quiet { font-size: 13px; color: var(--dim); }
 .belt { width: 46px; height: 19px; vertical-align: middle; margin-right: 4px; } .belt.wide { width: 104px; height: 42px; } .mybelts { margin-top: 4px; } .stake { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
 
-.gauge { display: grid; grid-template-columns: minmax(86px, 38%) minmax(0, 1fr) 46px; gap: 10px; align-items: center; margin: 6px 0; font-size: 14px; }
+.gauge { display: grid; grid-template-columns: minmax(86px, 38%) minmax(0, 1fr) minmax(46px, auto); gap: 10px; align-items: center; margin: 6px 0; font-size: 14px; }
 .gauge i { position: relative; height: 8px; background: var(--field); border-radius: 4px; } .gauge b { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: #8fa3b8; } .gauge.ok b { background: #58b57c; } .gauge.bad b { background: var(--red); } .gauge em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
 .gauge s { text-decoration: none; } .up { color: #7fd29b; } .down { color: #ff8c80; }
 .attrs { display: grid; gap: 4px; } .attrs .gauge { margin: 3px 0; }
@@ -84,3 +84,15 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 
 .version { display: flex; align-items: center; gap: 12px; margin-top: 28px; color: var(--dim); font-size: 14px; } .version button { font-size: 14px; color: var(--ink); } .version b { background: var(--tape); color: #17130a; border-radius: 9px; padding: 1px 7px; margin-left: 4px; font-size: 12px; }
 #changes section { border-top: 1px solid var(--line); padding: 12px 0 6px; } #changes time { color: var(--dim); font-size: 13px; } #changes ul { margin: 6px 0 0; padding-left: 18px; } #changes li { margin: 4px 0; }
+
+.rungs button[aria-pressed="true"] { background: #2b3542; color: var(--ink); border-color: var(--ink); } .rungs .here b { color: var(--tape); }
+.units { flex: none; } .units button { font-size: 14px; } .top .units { margin-top: 12px; } .go .units { margin-left: auto; } .foot { flex-wrap: wrap; } .foot .units { margin-left: auto; }
+.drills li { align-items: flex-start; } .drills .what, .drills .cost { display: block; margin-top: 2px; } .drills .what em { font-style: normal; color: var(--ink); font-weight: 600; } .drills .cost { font-size: 13px; } .drills .cost i { font-style: normal; color: #ff9d8f; }
+.help { background: var(--field); border-radius: 8px; padding: 10px 14px; margin: 12px 0; } .help summary { font-size: 1rem; } .help ul { margin: 8px 0 0; padding-left: 18px; } .help li { margin: 5px 0; } .help dl { display: block; margin: 8px 0 0; } .help dl div { padding: 5px 0; border-top: 1px solid var(--line); } .help dt { font-weight: 700; } .help dd { margin: 0; color: var(--dim); }
+.gauge u { position: absolute; top: -4px; width: 3px; height: 16px; margin-left: -1px; border-radius: 2px; background: var(--tape); } .gauge + .under { margin: -2px 0 12px; font-size: 13px; }
+
+.tally td:nth-child(n + 2) { text-align: right; font-variant-numeric: tabular-nums; } .tally td:last-child { font-weight: 700; }
+.chase { counter-reset: n; } .chase li { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; gap: 12px; align-items: baseline; border-top: 1px solid var(--line); padding: 7px 0; } .chase span { color: var(--dim); font-size: 14px; } .chase b { text-align: right; }
+.plaques { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0 18px; } .plaques div { background: var(--field); border: 1px solid #7a6426; border-radius: 10px; padding: 14px 10px; text-align: center; display: grid; gap: 4px; justify-items: center; align-content: start; } .plaques span { color: var(--dim); font-size: 14px; } .plaques em { font-style: normal; font-weight: 700; color: var(--tape); }
+@media (max-width: 700px) { .plaques { gap: 6px; } .plaques div { padding: 8px 4px; } .plaques .pic { width: 74px; } .plaques b { font-size: 14px; } .plaques span { font-size: 12px; } }
+.plaques .link { text-align: center; }

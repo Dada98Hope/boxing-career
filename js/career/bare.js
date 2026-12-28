@@ -2,7 +2,7 @@
    Separate from the boxing career in every way, save included. */
 (function (root) {
   const BX = (root.BX = root.BX || {});
-  const { clamp, logistic, WEIGHTS, KEYS } = BX, { overall } = BX.Fighter, YEAR = 52, START = 2026;
+  const { clamp, logistic, WEIGHTS, KEYS } = BX, { overall } = BX.Fighter, YEAR = 52, START = 2026, PAST = 50;      // years of history before he turns up
   const TOP = 9, PER = 5;                          // the last rung, and men per weight class in each organisation
 
   /* std, contender and title: [rounds, seconds a round]. rep: the name you need before they ring you. */
@@ -19,12 +19,12 @@
     { key: 'BKC', name: 'Broken Knuckle Championship', lvl: 82, rep: 77, pay: 12000, venues: ['bkcarena'], std: [5, 180], contender: [3, 300], title: [5, 300], clinch: 'break', elbows: false, rough: 1, blind: 1, doctor: 'normal', scoring: 'judges', text: 'The top of the sport. Five threes, contenders three fives, champions five fives.' },
   ];
   const DRILLS = {
-    bag:    { name: 'Heavy bag, bare hands', text: 'Power and strength. Hard on the knuckles.', load: 1.1, up: { power: 1.2, strength: 1, workRate: 0.4 } },
-    craft:  { name: 'Hands and feet', text: 'Jab, defence, counters and footwork.', load: 0.7, up: { jab: 1, defense: 1, counter: 0.9, footwork: 0.9, reflexes: 0.5 } },
-    road:   { name: 'Road and hills', text: 'Wind, speed and recovery.', load: 1.1, cardio: 1, up: { stamina: 1.2, recovery: 0.9, speed: 0.6, workRate: 0.5 } },
-    clinch: { name: 'Clinch and dirty work', text: 'Inside fighting, collar ties, getting your head in the right place.', load: 1, up: { inside: 1.5, strength: 0.6, body: 0.3 } },
-    spar:   { name: 'Hard sparring', text: 'Teaches the most. Costs you some of your head.', load: 1.4, cardio: 0.4, up: { iq: 1.3, defense: 0.6, counter: 0.6, reflexes: 0.5, heart: 0.5, jab: 0.4 } },
-    tough:  { name: 'Conditioning', text: 'Neck, body and skin made harder to break.', load: 0.8, cardio: 0.3, up: { chin: 0.5, body: 1, cutRes: 0.5 } },
+    bag:    { name: 'Heavy bag, bare hands', text: 'No gloves, no wraps, just the bag.', load: 1.1, up: { power: 1.2, strength: 1, workRate: 0.4 } },
+    craft:  { name: 'Hands and feet', text: 'Boxing school: the jab, moving, making them miss.', load: 0.7, up: { jab: 1, defense: 1, counter: 0.9, footwork: 0.9, reflexes: 0.5 } },
+    road:   { name: 'Road and hills', text: 'Running until it hurts. The base of your fitness.', load: 1.1, cardio: 1, up: { stamina: 1.2, recovery: 0.9, speed: 0.6, workRate: 0.5 } },
+    clinch: { name: 'Clinch and dirty work', text: 'Collar ties, short punches, your head in the right place.', load: 1, up: { inside: 1.5, strength: 0.6, body: 0.3 } },
+    spar:   { name: 'Hard sparring', text: 'Real rounds with men who hit back. Teaches the most.', load: 1.4, cardio: 0.4, up: { iq: 1.3, defense: 0.6, counter: 0.6, reflexes: 0.5, heart: 0.5, jab: 0.4 } },
+    tough:  { name: 'Conditioning', text: 'Neck, stomach and skin made harder to break.', load: 0.8, cardio: 0.3, up: { chin: 0.5, body: 1, cutRes: 0.5 } },
   };
   const PLAN = { bag: 1, craft: 2, road: 2, clinch: 1, spar: 1, tough: 0 };
   const CARE = {
@@ -35,12 +35,20 @@
   const HOW = { KO: 'by knockout', TKO: 'by stoppage', RTD: 'when the corner stopped it', DQ: 'by disqualification', UD: 'on points', SD: 'on a split decision', MD: 'on a majority decision', PTS: 'on points' };
   const FACE = ['left eyebrow', 'right eyebrow', 'left cheek', 'right cheek', 'forehead', 'nose', 'lip'];
 
+  const book = (m) => m.t || (m.t = { b: {}, w: {}, d: {}, top: 0 });
+  const worthy = (m) => BX.Hall.bare(m, TOP).points >= BX.Hall.MIN || !!(m.t && m.t.w[TOP]);      // remembered after he stops
+
   class Bare {
     get slot() { return 'bare'; }
-    static create(seed, o) {
-      const c = new Bare(), talent = { gifted: 91, good: 85, honest: 78 }[o.talent] || 85, rng = (c.rng = new BX.RNG(seed));
-      Object.assign(c, { seed, w: 0, div: o.weight, men: new Map(), next: 1, champs: ORGS.map(() => 0), news: [], hero: o.name });
-      c.fill(true); for (let i = 0; i < 130; i++) c.world(true); c.news = []; c.w = 0; for (const m of c.men.values()) { m.born -= 130; m.next = rng.int(0, 10); m.hist = []; }
+    /* The world without him, fifty years back. Its clock runs up to week 0, the day he arrives. */
+    static before(seed, div, hero) {
+      const c = new Bare(); c.rng = new BX.RNG(seed);
+      Object.assign(c, { seed, w: -PAST * YEAR, div, men: new Map(), next: 1, champs: ORGS.map(() => 0), line: ORGS.map(() => []), news: [], hero });
+      c.fill(true); return c;
+    }
+    static create(seed, o, world) {
+      const c = world || Bare.before(seed, o.weight, o.name), talent = { gifted: 91, good: 85, honest: 78 }[o.talent] || 85, rng = c.rng;
+      while (c.w < 0) c.world(true);
       const f = BX.Fighter.generate(rng, { name: o.name, style: o.style, weight: o.weight, level: 46 + (talent - 85) * 0.4, age: 20, spread: 4, potential: Math.round(talent + rng.range(-2, 3)), temper: o.temper });
       Object.assign(f, { nick: o.nick || f.nick, stance: o.stance, height: o.height, reach: o.reach, look: { ...o.look, scars: [] } });
       const W = WEIGHTS[o.weight]; f.walk = Math.round(W.lb * (W.open ? 0.95 : 1.06));
@@ -51,7 +59,21 @@
       return c;
     }
     pack() { const { rng, ...o } = this; return { ...o, state: rng.s }; }
-    static unpack(o) { const c = Object.assign(new Bare(), o); delete c.state; c.rng = new BX.RNG(1); c.rng.s = o.state; c.f = c.rec.you; return c; }
+    static unpack(o) { const c = Object.assign(new Bare(), o); delete c.state; c.rng = new BX.RNG(1); c.rng.s = o.state; c.f = c.rec.you; if (!c.line) c.addPast(); return c; }
+    /* A career from before there was any history: it gets fifty years of it, and keeps its own men and champions. */
+    addPast() {
+      const old = Bare.before(this.seed ^ 0x51ed270b, this.div, this.hero), base = this.next; while (old.w < 0) old.world(true);
+      this.line = old.line.map((l) => l.map(([name, id, nat, a, z, d, how]) => [name, id + base, nat, a, z ?? 0, d, how || 'gave it up']));
+      for (const m of old.men.values()) { m.id += base; m.hist = m.hist.map(([w, id, ...r]) => [w, id + base, ...r]); if (m.st !== 'ret') { m.st = 'ret'; m.ret = 0; } if (worthy(m)) this.men.set(m.id, m); }
+      this.next += old.next;
+      for (const m of this.men.values()) if (!m.t && (m.you || m.st !== 'ret')) { const t = book(m); for (const h of m.hist) { const [key, title] = h[6].split(' '), o = ORGS.findIndex((x) => x.key === key); if (o === TOP && h[3] === 'W') t.top++; if (title) t.b[o] = (t.b[o] || 0) + 1; } }
+      for (const m of this.men.values()) if (m.titles && m.st !== 'ret' && !m.you) book(m).w[m.org] = Math.max(book(m).w[m.org] || 0, 1);
+      if (this.over) { this.rec.st = 'ret'; this.rec.ret = this.over.w; }
+      const you = book(this.rec); for (const [, o] of this.belts) you.w[o] = (you.w[o] || 0) + 1;
+      for (const h of this.rec.hist) if (h[3] === 'W' && / title$/.test(h[6])) { const o = ORGS.findIndex((x) => x.key === h[6].split(' ')[0]); you.d[o] = (you.d[o] || 0) + 1; }
+      for (const o in you.d) you.d[o] = Math.max(0, you.d[o] - (you.w[o] || 0));
+      this.champs.forEach((id, o) => { const m = this.get(id); if (m) this.line[o].push([m.name, m.id, m.nat, 0, null, 0, '']); });
+    }
     brief() { const r = this.rec; return { name: r.name, look: this.f.look, age: Math.floor(this.age()), year: this.year, record: `${r.W}-${r.L}-${r.D}`, org: ORGS[r.org].name, over: !!this.over }; }
 
     /* ---------------- who and when ---------------- */
@@ -68,7 +90,7 @@
     /* His own class, the one below and the one above, all in one. */
     get classes() { return [this.div - 1, this.div, this.div + 1].filter((d) => d >= 0 && d < WEIGHTS.length); }
     get band() { const top = WEIGHTS[Math.max(...this.classes)]; return { ref: this.div, lb: top.open ? null : top.lb }; }
-    bandText() { const l = this.classes, lo = WEIGHTS[l[0]], hi = WEIGHTS[l[l.length - 1]], from = l[0] ? WEIGHTS[l[0] - 1].lb : 0; return `${lo.name} to ${hi.name.toLowerCase()}${hi.open ? `, over ${from} lb` : from ? `, ${from} to ${hi.lb} lb` : `, up to ${hi.lb} lb`}`; }
+    bandText(wt = (lb) => `${lb} lb`) { const l = this.classes, lo = WEIGHTS[l[0]], hi = WEIGHTS[l[l.length - 1]], from = l[0] ? WEIGHTS[l[0] - 1].lb : 0; return `${lo.name} to ${hi.name.toLowerCase()}${hi.open ? `, over ${wt(from)}` : from ? `, ${wt(from)} to ${wt(hi.lb)}` : `, up to ${wt(hi.lb)}`}`; }
 
     /* ---------------- everybody else ---------------- */
     full(m) {
@@ -85,23 +107,27 @@
       this.men.set(m.id, m); return m;
     }
     fill(first) {
-      for (let o = 0; o <= TOP; o++) { for (const d of this.classes) { const n = this.roster(o).filter((m) => m.div === d && !m.you).length; for (let i = n; i < PER; i++) this.recruit(o, d); } if (first) { const t = this.table(o)[0]; this.champs[o] = t.id; t.titles++; } }
+      for (let o = 0; o <= TOP; o++) { for (const d of this.classes) { const n = this.roster(o).filter((m) => m.div === d && !m.you).length; for (let i = n; i < PER; i++) this.recruit(o, d); } if (first) { this.crown(o, this.table(o)[0]); } }
     }
     quick(a, b, rounds) {
       const { rng } = this, d = a.lvl - b.lvl, win = rng.chance(logistic(d / 5)) ? 0 : 1;
       if (rng.chance(0.62 + Math.abs(d) * 0.012)) return { win, m: rng.chance(0.4) ? 'KO' : 'TKO', rd: Math.max(1, Math.ceil(rng.next() * rounds)) };
       return { win, m: rng.chance(0.25) ? 'SD' : 'UD', rd: rounds };
     }
+    /* A belt changes hands, or is left behind. line: [name, id, nation, from, to, defences, how it ended]. */
+    crown(org, m) { this.champs[org] = m.id; m.titles++; const t = book(m); t.w[org] = (t.w[org] || 0) + 1; this.line[org].push([m.name, m.id, m.nat, this.w, null, 0, '']); }
+    uncrown(org, how) { this.champs[org] = 0; const r = this.line[org][this.line[org].length - 1]; if (r && r[4] === null) { r[4] = this.w; r[6] = how; } }
     /* Books: records, points, belts. a and b in one organisation. */
     record(a, b, x, org, title) {
       const s = x.win === null ? 0.5 : x.win ? 0 : 1, e = logistic((a.pts - b.pts) / 70), k = title ? 70 : 52, how = [x.m, x.rd];
       a.pts += k * (s - e); b.pts -= k * (s - e);
       for (const [m, o, won] of [[a, b, x.win === null ? null : !x.win], [b, a, x.win === null ? null : !!x.win]]) {
         if (won === null) { m.D++; m.run = 0; } else if (won) { m.W++; if (x.m === 'KO' || x.m === 'TKO' || x.m === 'RTD') m.K++; m.run = Math.max(1, m.run + 1); } else { m.L++; m.run = Math.min(-1, m.run - 1); }
+        if (title) { const t = book(m); t.b[org] = (t.b[org] || 0) + 1; } if (won && org === TOP) book(m).top++;
         m.hist.push([this.w, o.id, o.name, won === null ? 'D' : won ? 'W' : 'L', ...how, `${ORGS[org].key}${title ? ' title' : ''}`]); if (!m.you && m.hist.length > 14) m.hist.shift();
         if (!m.you) { m.wear += won ? 2.5 : 5; m.next = this.w + this.rng.int(won ? 8 : 12, won ? 18 : 28); }
       }
-      if (title && x.win !== null) { const W = x.win ? b : a, L = x.win ? a : b, was = this.champs[org]; if (was !== W.id) { this.champs[org] = W.id; W.titles++; if (!W.you && !L.you || org === TOP) this.say(`${W.name} beat ${L.name} for the ${ORGS[org].key} title.`, W.id); } }
+      if (title && x.win !== null) { const W = x.win ? b : a, L = x.win ? a : b, was = this.champs[org]; if (was === W.id) { const t = book(W), r = this.line[org][this.line[org].length - 1]; t.d[org] = (t.d[org] || 0) + 1; if (r) r[5]++; } else { if (was) this.uncrown(org, `lost to ${W.name}`); this.crown(org, W); if (!W.you && !L.you || org === TOP) this.say(`${W.name} beat ${L.name} for the ${ORGS[org].key} title.`, W.id); } }
     }
     world(early) {
       const { rng } = this; if (early) this.w++;
@@ -130,8 +156,9 @@
       }
       this.fill();
     }
-    move(m, org) { if (this.champs[m.org] === m.id) this.champs[m.org] = 0; m.org = org; m.pts = 960 + (m.lvl - ORGS[org].lvl) * 6; }
-    gone(m) { if (this.champs[m.org] === m.id) { this.champs[m.org] = 0; if (m.org >= 7) this.say(`${m.name} has walked away with the ${ORGS[m.org].key} belt.`, m.id); } m.st = 'ret'; if (!this.rec || !this.rec.hist.some((h) => h[1] === m.id)) this.men.delete(m.id); }
+    move(m, org) { if (this.champs[m.org] === m.id) this.uncrown(m.org, `left for ${ORGS[org].key}`); m.org = org; m.pts = 960 + (m.lvl - ORGS[org].lvl) * 6; }
+    gone(m) { if (this.champs[m.org] === m.id) { this.uncrown(m.org, 'retired'); if (m.org >= 7) this.say(`${m.name} has walked away with the ${ORGS[m.org].key} belt.`, m.id); } m.st = 'ret'; m.ret = this.w; const p = BX.Hall.bare(m, TOP).points; if (p >= BX.Hall.MIN) this.say(`${m.name} goes into the Hall of Fame with ${p} points.`, m.id);
+      if (!worthy(m) && (!this.rec || !this.rec.hist.some((h) => h[1] === m.id))) this.men.delete(m.id); }
 
     /* ---------------- your body ---------------- */
     /* How he would fight tonight, as attribute changes. */
@@ -209,7 +236,7 @@
       if (!this.invite || this.fight || this.rec.org >= TOP) return false; const o = this.rec.org + 1; if (this.champ) this.say(`${this.rec.name} left the ${this.org.key} belt behind to move up.`, this.id);
       this.join(o); this.note(`Signed with ${ORGS[o].name}.`, 'belt'); this.newOffers(); return true;
     }
-    join(o) { const m = this.rec; if (this.champ) this.champs[m.org] = 0; m.org = o; m.pts = 965; this.invite = false; this.shot = false; this.best = Math.max(this.best, o); }
+    join(o) { const m = this.rec; if (this.champ) this.uncrown(m.org, o > m.org ? `left for ${ORGS[o].key}` : 'released'); m.org = o; m.pts = 965; this.invite = false; this.shot = false; this.best = Math.max(this.best, o); }
 
     /* ---------------- time ---------------- */
     week() {
@@ -256,7 +283,7 @@
     }
     score() { const r = this.rec, bkc = this.belts.filter((b) => b[1] === TOP).length, defs = r.hist.filter((h) => h[6] === 'BKC title' && h[3] === 'W').length; return Math.round(this.rep + r.W * 1.5 + r.K - r.L + this.best * 5 + this.belts.length * 8 + bkc * 60 + Math.max(0, defs - bkc) * 25); }
     standing() { const bkc = this.belts.some((b) => b[1] === TOP), s = this.score(); return bkc && s > 330 ? 'The hardest man who ever took off the gloves' : bkc ? 'BKC champion. Nobody can take that away' : this.best === TOP ? 'He made it to the BKC' : this.belts.length ? 'A champion of the small rooms' : this.rec.W > 8 ? 'A man the regulars still ask about' : 'He found out what he was made of'; }
-    retire(why = '') { if (this.over) return; if (this.fight) { const m = this.get(this.fight.o); if (m) m.booked = false; } this.fight = null; this.due = ''; this.offers = []; this.over = { w: this.w, age: this.age(), why, score: this.score(), text: this.standing() }; if (this.champ) this.champs[this.rec.org] = 0; this.note(`Finished at ${Math.floor(this.age())}. ${why}`, 'belt'); }
+    retire(why = '') { if (this.over) return; if (this.fight) { const m = this.get(this.fight.o); if (m) m.booked = false; } this.fight = null; this.due = ''; this.offers = []; this.over = { w: this.w, age: this.age(), why, score: this.score(), text: this.standing() }; this.rec.st = 'ret'; this.rec.ret = this.w; if (this.champ) this.uncrown(this.rec.org, 'retired'); this.note(`Finished at ${Math.floor(this.age())}. ${why}`, 'belt'); }
   }
-  BX.Bare = Object.assign(Bare, { ORGS, DRILLS, CARE, TOP });
+  BX.Bare = Object.assign(Bare, { ORGS, DRILLS, CARE, TOP, PAST, YEAR, START });
 })(globalThis);

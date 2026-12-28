@@ -22,6 +22,7 @@
     <button id="toHome" type="button">Main menu</button>
     <h1>Fight Lab</h1>
     <p>Match two fighters, set the rules, and see who walks out.</p>
+    <div id="setupUnits"></div>
   </header>
 
   <section class="card" aria-label="Fighters">
@@ -70,6 +71,7 @@
     <aside class="man red" id="man0"></aside>
     <div class="ringwrap"><canvas id="ring" aria-label="The ring from above"></canvas>
       <div id="wipe" aria-hidden="true"></div>
+      <div id="count" aria-hidden="true" hidden></div><p id="caption" aria-hidden="true" hidden></p>
       <div id="bug" hidden></div><div id="tag" class="tag" hidden></div>
       <div id="board" class="board" hidden></div>
       <div id="lower" class="lower" aria-live="polite" hidden></div>
@@ -95,7 +97,9 @@
 <script src="js/career/nations.js"></script>
 <script src="js/career/world.js"></script>
 <script src="js/career/career.js"></script>
+<script src="js/career/hall.js"></script>
 <script src="js/career/bare.js"></script>
+<script src="js/ui/units.js"></script>
 <script src="js/ui/commentary.js"></script>
 <script src="js/ui/paint.js"></script>
 <script src="js/ui/faceview.js"></script>

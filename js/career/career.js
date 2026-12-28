@@ -12,17 +12,17 @@
 
   /* load: how tiring one session is; gain: what it teaches */
   const DRILLS = {
-    road:    { name: 'Roadwork', load: 1, cardio: 1.5, gain: { stamina: 1.3, recovery: 0.8 }, hint: 'Stamina, recovery. Burns the most fat.' },
-    weights: { name: 'Strength', load: 1.1, cardio: 0.3, gain: { strength: 1.2, body: 0.4, power: 0.3 }, hint: 'Strength, some power. Builds muscle if you eat enough.' },
-    speed:   { name: 'Sprints and jumps', load: 1.2, cardio: 1, gain: { speed: 1.3, reflexes: 0.5, footwork: 0.3 }, hint: 'Speed and reflexes.' },
-    bag:     { name: 'Heavy bag', load: 1, cardio: 1, gain: { power: 1.1, workRate: 0.9, stamina: 0.3 }, hint: 'Power and work rate.' },
-    pads:    { name: 'Pads', load: 0.8, cardio: 0.7, gain: { jab: 1.2, reflexes: 0.6, counter: 0.4 }, hint: 'Jab, timing.' },
-    feet:    { name: 'Footwork', load: 0.7, cardio: 0.7, gain: { footwork: 1.2, defense: 0.5 }, hint: 'Footwork, some defence.' },
-    guard:   { name: 'Defence', load: 0.6, cardio: 0.4, gain: { defense: 1.2, reflexes: 0.5, counter: 0.4 }, hint: 'Defence and reflexes.' },
-    inside:  { name: 'Inside work', load: 0.9, cardio: 0.7, gain: { inside: 1.3, strength: 0.3, body: 0.4 }, hint: 'Fighting at close range.' },
-    spar:    { name: 'Sparring', load: 1.4, cardio: 1.1, gain: { iq: 0.8, counter: 0.9, defense: 0.5, heart: 0.6, inside: 0.4, workRate: 0.3 }, hint: 'Best teacher there is, but it costs you: wear and injuries.' },
-    film:    { name: 'Tape study', load: 0.15, cardio: 0, gain: { iq: 1.1, counter: 0.3 }, hint: 'Ring IQ, almost free.' },
-    core:    { name: 'Neck and core', load: 0.6, cardio: 0.3, gain: { chin: 1, body: 1, cutRes: 0.3 }, hint: 'Chin and body.' },
+    road:    { name: 'Roadwork', load: 1, cardio: 1.5, gain: { stamina: 1.3, recovery: 0.8 }, hint: 'Long runs before breakfast. The base of your fitness, and burns the most fat.' },
+    weights: { name: 'Strength', load: 1.1, cardio: 0.3, gain: { strength: 1.2, body: 0.4, power: 0.3 }, hint: 'Weights in the gym. Adds muscle if you eat enough.' },
+    speed:   { name: 'Sprints and jumps', load: 1.2, cardio: 1, gain: { speed: 1.3, reflexes: 0.5, footwork: 0.3 }, hint: 'Short, explosive work on the track.' },
+    bag:     { name: 'Heavy bag', load: 1, cardio: 1, gain: { power: 1.1, workRate: 0.9, stamina: 0.3 }, hint: 'Rounds of hard punching. Hit harder, and more often.' },
+    pads:    { name: 'Pads', load: 0.8, cardio: 0.7, gain: { jab: 1.2, reflexes: 0.6, counter: 0.4 }, hint: 'Your trainer calls the punches. Also keeps you a little sharp.' },
+    feet:    { name: 'Footwork', load: 0.7, cardio: 0.7, gain: { footwork: 1.2, defense: 0.5 }, hint: 'Moving, turning, staying off the ropes. Not very tiring.' },
+    guard:   { name: 'Defence', load: 0.6, cardio: 0.4, gain: { defense: 1.2, reflexes: 0.5, counter: 0.4 }, hint: 'Slipping, blocking and rolling. Not very tiring.' },
+    inside:  { name: 'Inside work', load: 0.9, cardio: 0.7, gain: { inside: 1.3, strength: 0.3, body: 0.4 }, hint: 'Short punches and wrestling for position up close.' },
+    spar:    { name: 'Sparring', load: 1.4, cardio: 1.1, gain: { iq: 0.8, counter: 0.9, defense: 0.5, heart: 0.6, inside: 0.4, workRate: 0.3 }, hint: 'Real rounds against real men. The main way to get sharp before a fight.' },
+    film:    { name: 'Tape study', load: 0.15, cardio: 0, gain: { iq: 1.1, counter: 0.3 }, hint: 'Watching fights with your trainer. Costs almost no energy.' },
+    core:    { name: 'Neck and core', load: 0.6, cardio: 0.3, gain: { chin: 1, body: 1, cutRes: 0.3 }, hint: 'Makes you harder to hurt.' },
   };
   /* What comes by itself, just from being a fighter and growing up. */
   const NATURAL = { heart: 0.9, chin: 0.8, cutRes: 1, inside: 0.45, reflexes: 0.4, speed: 0.35, recovery: 0.4, body: 0.35 };

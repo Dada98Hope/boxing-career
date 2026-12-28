@@ -2,6 +2,14 @@
 (function (root) {
   const BX = (root.BX = root.BX || {}), { $, esc } = BX, KEY = 'boxing-career-seen';
   const CHANGES = [
+    { v: '1.2.0', date: '28 December 2026', list: [
+      'Metric or American units, everywhere. The switch is on the main menu, in both careers and in Single fight.',
+      'Training explained: what every session improves and costs, what your whole plan does, and what each attribute is for.',
+      'The referee\'s count is shown big over the ring, in the window and in full screen.',
+      'Full screen fights show the commentary.',
+      'Hall of Fame in both careers. Points for fights, wins, stoppages, title fights, belts and defences; 100 gets you in.',
+      'The bare-knuckle world now has fifty years of fights behind it, with every champion of every organisation.',
+      'Fixed: the selected organisation on the bare-knuckle ladder can be read again.'] },
     { v: '1.1.1', date: '28 December 2026', list: ['The version number and this list, on the main menu.'] },
     { v: '1.1.0', date: '28 December 2026', list: [
       'Bare-knuckle career: ten organisations from a barn to the BKC, combined weight classes, and damage that stays.',

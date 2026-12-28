@@ -78,3 +78,7 @@ button, select, label, summary { touch-action: manipulation; -webkit-tap-highlig
   #bout.full:not(.idle) .lower { bottom: calc(178px + env(safe-area-inset-bottom)); }
   #bout.full:not(.idle) #skipShow { bottom: calc(120px + env(safe-area-inset-bottom)); }
 }
+@media (max-width: 700px) {
+  #count { top: 9%; } #bout.full #count { top: 21%; } #bout.full #caption { top: calc(max(12px, env(safe-area-inset-top)) + 64px); bottom: auto; max-width: 92%; }
+  .units { width: 100%; } .units button { flex: 1; min-height: 44px; } .foot .units, .go .units { margin-left: 0; } .setupUnits { margin-top: 10px; }
+}
