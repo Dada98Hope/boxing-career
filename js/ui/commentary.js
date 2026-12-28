@@ -83,7 +83,7 @@
         case 'taunt': this.say(ev, this.fill(TAUNT, F[ev.by], F[1 - ev.by]), `c${ev.by}`); break;
         case 'foul': {
           const by = F[ev.by].last, ref = bout.ref.name.split(' ').slice(-1)[0];
-          if (ev.call === 'missed') { if (this.rng.chance(0.5)) this.say(ev, `That looked like a ${ev.kind} from ${by}. ${ref} did not see it.`); }
+          if (ev.call === 'missed') { if (this.rng.chance(0.5)) this.say(ev, `That looked like ${/^[aeiou]/.test(ev.kind) ? 'an' : 'a'} ${ev.kind} from ${by}. ${ref} did not see it.`); }
           else this.say(ev, ev.call === 'point' ? `${ref} has had enough. A point off ${by} for the ${ev.kind}!` : `${ref} warns ${by}: ${ev.kind}.`, ev.call === 'point' ? 'hot' : '');
           break;
         }
