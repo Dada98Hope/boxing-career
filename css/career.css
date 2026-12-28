@@ -60,7 +60,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .res { font-weight: 700; } .res.W { color: #7fd29b; } .res.L { color: #ff8c80; }
 .medals { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 4px 18px; } .medals .gold b { color: #f2c230; } .medals .silver b { color: #cfd6de; } .medals .bronze b { color: #d08d55; }
 
-#profile { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 20px; width: min(720px, calc(100vw - 24px)); max-height: 88vh; } #profile::backdrop { background: rgba(5, 7, 10, .72); } #profile > p { margin: 8px 0; } #profile .medals { margin-top: 12px; }
+:is(#profile, #changes) { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 20px; width: min(720px, calc(100vw - 24px)); max-height: 88vh; } :is(#profile, #changes)::backdrop { background: rgba(5, 7, 10, .72); } #profile > p { margin: 8px 0; } #profile .medals { margin-top: 12px; }
 .phead { display: flex; gap: 18px; } .phead .pic { width: 130px; } .close { float: right; } .phead h2 { font-size: 1.9rem; }
 .night { text-align: center; padding-top: 4vh; } .night h1 { font-size: clamp(2.2rem, 6vw, 4rem); margin: 6px 0; } .night .go { justify-content: center; margin-top: 22px; }
 .versus.big { gap: 26px; } .versus.big .pic { width: min(100%, 210px); } .versus.big h2 { border-top: 4px solid var(--c); padding-top: 8px; } .versus.big table { flex: 1.4; } .versus.big td { width: 36%; font-weight: 700; padding: 5px 4px; } .versus.big th { font-weight: 400; color: var(--dim); padding: 5px 8px; }
@@ -81,3 +81,6 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .rungs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .rungs button { width: 100%; display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; align-items: baseline; text-align: left; border-color: transparent; background: var(--field); } .rungs b { font: 800 1.1rem var(--head); } .rungs .here { border-color: var(--tape); }
 .bodyface { display: flex; gap: 18px; align-items: center; margin-bottom: 12px; } .bodyface .pic { width: 150px; } .bodyface p + p { margin-top: 8px; }
 .chart polyline.harm { stroke: var(--red); }
+
+.version { display: flex; align-items: center; gap: 12px; margin-top: 28px; color: var(--dim); font-size: 14px; } .version button { font-size: 14px; color: var(--ink); } .version b { background: var(--tape); color: #17130a; border-radius: 9px; padding: 1px 7px; margin-left: 4px; font-size: 12px; }
+#changes section { border-top: 1px solid var(--line); padding: 12px 0 6px; } #changes time { color: var(--dim); font-size: 13px; } #changes ul { margin: 6px 0 0; padding-left: 18px; } #changes li { margin: 4px 0; }

@@ -27,4 +27,6 @@ Each career is saved in the browser, in one slot of its own. Each address has it
 
 ## Publishing
 
+The version number and the list of changes shown on the main menu are in `js/ui/version.js`. Add an entry at the top for every release.
+
 GitHub Pages serves the `gh-pages` branch, which holds only `index.html`, `css/` and `js/`.
