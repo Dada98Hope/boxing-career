@@ -169,7 +169,7 @@
       const st = f.down ? 'Down' : f.daze > 0.75 ? 'Badly hurt' : f.daze > 0.4 ? 'Hurt' : f.en < 0.3 ? 'Exhausted' : '';
       const s = $('.state', el); s.textContent = st; s.className = `state ${f.down || f.daze > 0.4 ? 'alarm' : ''}`;
       const unfinished = f.rounds.length < bout.round;
-      $('.punches', el).textContent = `Landed ${f.tot.landed + (unfinished ? f.rd.landed : 0)} of ${f.tot.thrown + (unfinished ? f.rd.thrown : 0)}${f.kdTotal ? `, down ${f.kdTotal}x` : ''}${f.points ? `, ${f.points} point off` : ''}`;
+      $('.punches', el).textContent = `Landed ${f.tot.landed + (unfinished ? f.rd.landed : 0)} of ${f.tot.thrown + (unfinished ? f.rd.thrown : 0)}${f.kdTotal ? `, down ${f.kdTotal}x` : ''}${f.points ? `, ${f.points} point${f.points > 1 ? 's' : ''} off` : ''}`;
       const list = BX.Injuries.report(f, false).map((i) => i.label).join('|');
       if (list !== f.shown) { f.shown = list; $('.hurts', el).innerHTML = list ? list.split('|').map((l) => `<li>${esc(l)}</li>`).join('') : ''; }
     }

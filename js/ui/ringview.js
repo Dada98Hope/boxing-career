@@ -32,7 +32,7 @@
       this.sg = this.stain.getContext('2d');
       const k = 1100 / (this.half * 2 + 1); this.sg.scale(k, k); this.sg.translate(this.half + 0.5, this.half + 0.5);
       // Every drop on the canvas is remembered with its time, so a replay shows the mat as it was then.
-      this.drops = []; this.gloves = []; this.old = null;
+      this.drops = []; this.gloves = []; this.old = null; this.aged = 0; this.soak = 0; this.trod = [null, null];
       this.parts = []; this.rings = []; this.flashes = []; this.shake = 0; this.buzz = 0; this.now = 0;
       this.cam = { x: 0, y: 0, z: 1, a: 0 };
       this.ref = { x: 0, y: -4.5, vx: 0, vy: 0, face: Math.PI / 2, step: 0, stride: 0, ang: -Math.PI / 2, far: 5, wait: 0, moving: false, pose: 'hang', mx: 0, my: 0 };
@@ -49,12 +49,14 @@
     /* ---------------- events and effects ---------------- */
 
     onEvent(ev, F, replay) {
+      if (!replay) this.wear(ev.type === 'roundEnd' ? 2 : 0);
       if (BX.Sound && !this.fast) BX.Sound.event(ev, this.bout, replay);
       if (ev.type === 'knockdown') {
         this.buzz = 3; this.freeze = 0.13;
         const man = F[ev.who], c = replay ? this.frame.count : this.bout.count;
         this.fall[ev.who] = this.newFall(man, ev.who, c, F[ev.by]);
         if (this.fast) this.fall[ev.who].t = 60;
+        if (!replay) this.pool(man.x, man.y, Math.min(9, man.bleed * 4));
         return;
       }
       if (ev.type === 'result' && this.fast) { this.act.forEach((q, i) => Object.assign(q, { x: F[i].x, y: F[i].y, face: F[i].face })); return; }     // skipped here: put everyone where it ended
@@ -90,7 +92,8 @@
       const wet = 1 - o.en;
       this.spray(pxh, pyh, ux, uy, Math.round(ev.F * (0.6 + wet * 4)), 'rgba(232,244,250,.8)', 0.032, false);
       const gore = this.rules.gore || 1, blood = Math.min(46 * gore, Math.round((o.bleed * (raw ? 5 : 2.4) * Math.min(1, ev.F / 2.5) + (bare && ev.flush ? 7 : 0)) * gore));
-      this.spray(pxh, pyh, ux, uy, blood, '#8f0f10', raw ? 0.06 : 0.045, !replay);
+      // Most of it is lost in the air. Only a hard shot on an open cut really marks the canvas.
+      this.spray(pxh, pyh, ux, uy, Math.round(blood * 0.7), '#8f0f10', raw ? 0.06 : 0.045, replay ? 0 : this.room * (0.3 + 0.4 * Math.min(1, ev.F / 5) ** 2 * Math.min(1, o.bleed / 2)));
       if (!replay) this.redden(ev.by, ev.hand, blood * 0.012 + (bare ? ev.F * 0.006 : 0));
     }
     redden(i, k, by) {
@@ -111,7 +114,7 @@
         else if (ev.kind === 'rabbit punch') { fx.fv += 4.5; fx.hvx -= ux * 5; fx.hvy -= uy * 5; }
         else { fx.fv -= 3; fx.hvx += ux * 6; fx.hvy += uy * 6; fx.chin = 0.8; }
       }
-      if (ev.kind === 'headbutt' || ev.kind === 'elbow') this.spray(x, y, ux, uy, Math.round(((bare ? 16 : 7) + o.bleed * 5) * (this.rules.gore || 1)), '#8f0f10', bare ? 0.06 : 0.045, !replay);
+      if (ev.kind === 'headbutt' || ev.kind === 'elbow') this.spray(x, y, ux, uy, Math.round(((bare ? 16 : 7) + o.bleed * 5) * (this.rules.gore || 1)), '#8f0f10', bare ? 0.06 : 0.045, replay ? 0 : this.room * 0.5);
     }
 
     newFall(man, i, c, by) {
@@ -135,23 +138,61 @@
       }
     }
 
+    /* stains: how many of the drops mark the canvas, 0 to 1. */
     spray(x, y, ux, uy, n, color, r, stains) {
       if (this.fast) {                                     // skipping ahead: only the stains matter
-        if (stains) for (let i = 0; i < n; i++) { const d = 0.6 + Math.random() * 2, w = (Math.random() - 0.5) * 1.6, px = x + ux * d - uy * w, py = y + uy * d + ux * w; if (this.inside(px, py)) this.splat(px, py, r * (0.5 + Math.random()), 'rgba(104,12,12,.78)'); }
+        if (stains) for (let i = 0; i < n; i++) if (Math.random() < stains) { const d = 0.6 + Math.random() * 2, w = (Math.random() - 0.5) * 1.6, px = x + ux * d - uy * w, py = y + uy * d + ux * w; if (this.inside(px, py)) this.splat(px, py, r * (0.5 + Math.random()), 'rgba(104,12,12,.78)'); }
         return;
       }
       for (let i = 0; i < n; i++) {
-        const an = Math.atan2(uy, ux) + (Math.random() - 0.5) * 1.5, v = 2 + Math.random() * 10;
-        this.parts.push({ x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v, t: 0, life: 0.14 + Math.random() * 0.34, color, r: r * (0.4 + Math.random() * 1.1), stains });
+        const an = Math.atan2(uy, ux) + (Math.random() - 0.5) * 1.5, v = 2 + Math.random() ** 2 * 10;
+        this.parts.push({ x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v, t: 0, life: 0.14 + Math.random() * 0.34, color, r: r * (0.4 + Math.random() * 1.1), stains: Math.random() < stains });
       }
     }
 
-    splat(x, y, r, color, dir) {
-      const drop = { t: this.bout.t, x, y, r, color, dir, s: Math.floor(Math.random() * 1e6) };
-      if (this.drops.length < 9000) this.drops.push(drop);
+    /* The more blood already lies there, the less a new spray adds. */
+    get room() { return 1 / (1 + (this.soak / 700) ** 2); }
+    splat(x, y, r, color, dir) { this.soak++; this.mark({ x, y, r, color, dir, s: Math.floor(Math.random() * 1e6) }); }
+    mark(drop) {
+      drop.t = this.bout.t; if (drop.dry) this.soak *= 0.965;
+      if (this.drops.length < 12000) this.drops.push(drop);
       this.drip(this.sg, drop);
     }
-    drip(g, { x, y, r, color, dir, s }) {
+    /* Blood gathers under a man who stays in one place. */
+    pool(x, y, n) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, d = Math.random() * 0.4; this.splat(x + Math.cos(a) * d, y + Math.sin(a) * d, 0.03 + Math.random() * 0.07, 'rgba(110,12,12,.74)'); } }
+    /* Old blood dries and soaks in, and feet rub it away. Kept among the drops, so replays agree. */
+    wear(extra = 0) {
+      const { bout } = this;
+      if (!this.drops.length) { this.aged = bout.t; return; }
+      for (; bout.t - this.aged > 20; this.aged += 20) this.mark({ dry: 1 });
+      for (; extra > 0; extra--) this.mark({ dry: 1 });
+      if (bout.phase !== 'fight') return;
+      bout.f.forEach((f, i) => {
+        const was = this.trod[i];
+        if (was && bout.t - was.t < 1.2) return;
+        this.trod[i] = { x: f.x, y: f.y, t: bout.t };
+        const d = was ? Math.hypot(f.x - was.x, f.y - was.y) : 0;
+        if (d < 0.25 || d > 3) return;
+        const wet = this.drops.slice(-30).some((q) => q.r && bout.t - q.t < 8 && Math.hypot(q.x - was.x, q.y - was.y) < 0.4);
+        this.mark({ rub: [was.x, was.y, f.x, f.y], wet });
+      });
+    }
+    drip(g, { x, y, r, color, dir, s, dry, rub, wet }) {
+      if (dry) {
+        g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+        g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.035)'; g.fillRect(0, 0, 1100, 1100);
+        g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(58,16,12,.07)'; g.fillRect(0, 0, 1100, 1100);
+        g.restore(); return;
+      }
+      if (rub) {
+        const [ax, ay, bx, by] = rub, d = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / d * 0.16, ny = (bx - ax) / d * 0.16;
+        const line = (k, w, c, to) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(ax + nx * k, ay + ny * k); g.lineTo(ax + nx * k + (bx - ax) * to, ay + ny * k + (by - ay) * to); g.stroke(); };
+        g.save(); g.lineCap = 'round'; g.globalCompositeOperation = 'destination-out';
+        for (const k of [-1, 1]) line(k, 0.2, 'rgba(0,0,0,.12)', 1);
+        g.globalCompositeOperation = 'source-over';
+        if (wet) for (const k of [-1.2, -0.8, 1]) line(k, 0.07, 'rgba(96,16,13,.16)', Math.min(1, 0.7 / d));
+        g.restore(); return;
+      }
       const q = dice(s); g.fillStyle = color;
       g.beginPath(); g.ellipse(x, y, r * (dir === undefined ? 1 : 1.7), r * 0.8, dir ?? q() * 3, 0, TAU); g.fill();
       if (r > 0.06) for (let i = 0; i < 3; i++) { const a = q() * TAU, d = r * (1.3 + q() * 1.6); g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r * 0.22, 0, TAU); g.fill(); }
@@ -180,7 +221,9 @@
       }
       this.parts = this.parts.filter((p) => p.t < p.life);
       const { bout } = this;
-      if (!quiet && bout.phase === 'fight') for (const f of bout.f) if (f.bleed > 0.7 && Math.random() < dt * f.bleed * 0.8) this.splat(f.x + Math.random() * 0.5 - 0.25, f.y + Math.random() * 0.5 - 0.25, 0.03 + Math.random() * 0.055, 'rgba(110,12,12,.74)');
+      if (!quiet) this.wear();
+      const still = this.mode !== 'replay' && bout.phase === 'rest' && this.seated, drops = quiet ? (still ? 0.3 : 0) : bout.phase === 'fight' ? 0.6 : bout.phase === 'count' ? 0.9 : 0;
+      if (drops) bout.f.forEach((f, i) => { if (f.bleed > 0.7 && (bout.phase !== 'count' || f.down) && Math.random() < dt * f.bleed * drops * (0.3 + 0.7 * this.room)) { const at = still ? this.act[i] : f; this.pool(at.x, at.y, 1); } });
     }
 
     inside(x, y) { return this.rules.shape === 'circle' ? Math.hypot(x, y) < this.half : Math.max(Math.abs(x), Math.abs(y)) < this.half; }
